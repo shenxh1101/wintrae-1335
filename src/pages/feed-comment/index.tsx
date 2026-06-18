@@ -64,6 +64,11 @@ const FeedCommentPage: React.FC = () => {
     console.log('[FeedComment] Like toggled:', result);
   };
 
+  const handleRouteClick = (routeId: string) => {
+    Taro.vibrateShort({ type: 'light' });
+    Taro.navigateTo({ url: `/pages/route-detail/index?id=${routeId}` });
+  };
+
   const handleSendComment = () => {
     if (!commentText.trim()) return;
     if (commentText.trim().length < 2) {
@@ -106,11 +111,18 @@ const FeedCommentPage: React.FC = () => {
           </View>
           <Text className={styles.feedContent}>{feed.content}</Text>
           {feed.routeName && (
-            <View className={styles.routeTag}>
+            <View
+              className={styles.routeTag}
+              onClick={() => feed.routeId && handleRouteClick(feed.routeId)}
+              style={feed.routeId ? { cursor: 'pointer' } : {}}
+            >
               <Text className={styles.routeTagText}>
                 🚴 {feed.routeName}
                 {feed.distance ? ` · ${feed.distance}km` : ''}
               </Text>
+              {feed.routeId && (
+                <Text style={{ fontSize: 20, marginLeft: 6, color: '#22C55E' }}>›</Text>
+              )}
             </View>
           )}
           <View className={styles.actionBar}>

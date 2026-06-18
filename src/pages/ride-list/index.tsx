@@ -23,6 +23,7 @@ interface Filters {
 const RideListPage: React.FC = () => {
   const routes = useAppStore(state => state.routes);
   const filterRideRecords = useAppStore(state => state.filterRideRecords);
+  const getRideRecordsByRoute = useAppStore(state => state.getRideRecordsByRoute);
 
   const [filters, setFilters] = useState<Filters>({
     routeId: null,
@@ -34,21 +35,41 @@ const RideListPage: React.FC = () => {
 
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [activeFilterType, setActiveFilterType] = useState<FilterType | null>(null);
-  const [tempRouteId, setTempRouteId] = useState<string | null>(filters.routeId);
+  const [pageReady, setPageReady] = useState(false);
   const [tempStartDate, setTempStartDate] = useState<string>(filters.startDate || '');
   const [tempEndDate, setTempEndDate] = useState<string>(filters.endDate || '');
   const [tempMinDist, setTempMinDist] = useState<string>(filters.minDistance?.toString() || '');
   const [tempMaxDist, setTempMaxDist] = useState<string>(filters.maxDistance?.toString() || '');
 
+  React.useEffect(() => {
+    setPageReady(true);
+    return () => setPageReady(false);
+  }, []);
+
+  const previewFilters = useMemo(() => {
+    const liveFilters: any = {
+      routeId: filters.routeId || undefined
+    };
+    if (activeFilterType === 'date') {
+      liveFilters.startDate = tempStartDate || undefined;
+      liveFilters.endDate = tempEndDate || undefined;
+    } else {
+      liveFilters.startDate = filters.startDate || undefined;
+      liveFilters.endDate = filters.endDate || undefined;
+    }
+    if (activeFilterType === 'distance') {
+      liveFilters.minDistance = tempMinDist ? parseFloat(tempMinDist) : undefined;
+      liveFilters.maxDistance = tempMaxDist ? parseFloat(tempMaxDist) : undefined;
+    } else {
+      liveFilters.minDistance = filters.minDistance || undefined;
+      liveFilters.maxDistance = filters.maxDistance || undefined;
+    }
+    return liveFilters;
+  }, [filters, activeFilterType, tempStartDate, tempEndDate, tempMinDist, tempMaxDist]);
+
   const filteredRecords = useMemo(() => {
-    return filterRideRecords({
-      routeId: filters.routeId || undefined,
-      startDate: filters.startDate || undefined,
-      endDate: filters.endDate || undefined,
-      minDistance: filters.minDistance || undefined,
-      maxDistance: filters.maxDistance || undefined
-    });
-  }, [filterRideRecords, filters]);
+    return filterRideRecords(previewFilters);
+  }, [filterRideRecords, previewFilters]);
 
   const summary = useMemo(() => {
     let distance = 0;
@@ -79,7 +100,6 @@ const RideListPage: React.FC = () => {
 
   const openFilter = (type: FilterType) => {
     setActiveFilterType(type);
-    setTempRouteId(filters.routeId);
     setTempStartDate(filters.startDate || '');
     setTempEndDate(filters.endDate || '');
     setTempMinDist(filters.minDistance?.toString() || '');
@@ -87,10 +107,19 @@ const RideListPage: React.FC = () => {
     setShowFilterModal(true);
   };
 
+  const selectRouteInstant = (routeId: string | null) => {
+    setFilters(prev => ({ ...prev, routeId }));
+    Taro.vibrateShort({ type: 'light' });
+  };
+
   const applyFilter = () => {
+    if (activeFilterType === 'route') {
+      setShowFilterModal(false);
+      setActiveFilterType(null);
+      return;
+    }
     const newFilters: Filters = {
       ...filters,
-      routeId: activeFilterType === 'route' ? tempRouteId : filters.routeId,
       startDate: activeFilterType === 'date' ? (tempStartDate || null) : filters.startDate,
       endDate: activeFilterType === 'date' ? (tempEndDate || null) : filters.endDate,
       minDistance: activeFilterType === 'distance' ? (tempMinDist ? parseFloat(tempMinDist) : null) : filters.minDistance,
@@ -99,6 +128,19 @@ const RideListPage: React.FC = () => {
     setFilters(newFilters);
     setShowFilterModal(false);
     setActiveFilterType(null);
+    Taro.vibrateShort({ type: 'light' });
+  };
+
+  const clearAllFilters = () => {
+    setFilters({
+      routeId: null,
+      startDate: null,
+      endDate: null,
+      minDistance: null,
+      maxDistance: null
+    });
+    Taro.vibrateShort({ type: 'medium' });
+    Taro.showToast({ title: '已清除所有筛选', icon: 'success' });
   };
 
   const clearFilter = (type: FilterType) => {
@@ -108,11 +150,16 @@ const RideListPage: React.FC = () => {
     } else if (type === 'date') {
       newFilters.startDate = null;
       newFilters.endDate = null;
+      setTempStartDate('');
+      setTempEndDate('');
     } else if (type === 'distance') {
       newFilters.minDistance = null;
       newFilters.maxDistance = null;
+      setTempMinDist('');
+      setTempMaxDist('');
     }
     setFilters(newFilters);
+    Taro.vibrateShort({ type: 'light' });
   };
 
   const clearAllFilters = () => {
@@ -204,6 +251,12 @@ const RideListPage: React.FC = () => {
             <Text className={styles.statsItemLabel}>时长(h)</Text>
           </View>
         </View>
+        {showFilterModal && activeFilterType !== 'route' && (
+          <View style={{
+            padding: '12rpx 24rpx', background: 'rgba(245, 158, 11, 0.1)', color: '#B45309', fontSize: 22, textAlign: 'center', margin: '0 24rpx 12rpx', borderRadius: 8 }}>
+            👀 正在预览筛选结果，点击「应用」按钮确认
+          </View>
+        )}
 
         <View className={styles.rideList}>
           {filteredRecords.length === 0 ? (
@@ -310,22 +363,25 @@ const RideListPage: React.FC = () => {
 
             {activeFilterType === 'route' && (
               <View className={styles.filterSection}>
-                <Text className={styles.filterSectionTitle}>选择要查看的路线</Text>
+                <Text className={styles.filterSectionTitle}>选择要查看的路线（点击即生效）</Text>
                 <View className={styles.filterOptionGrid}>
                   <Button
                     key="all"
-                    className={classnames(styles.filterOption, !tempRouteId && styles.active)}
-                    onClick={() => setTempRouteId(null)}
+                    className={classnames(styles.filterOption, !filters.routeId && styles.active)}
+                    onClick={() => selectRouteInstant(null)}
                   >
                     全部路线
                   </Button>
                   {routes.map(r => (
                     <Button
                       key={r.id}
-                      className={classnames(styles.filterOption, tempRouteId === r.id && styles.active)}
-                      onClick={() => setTempRouteId(r.id)}
+                      className={classnames(styles.filterOption, filters.routeId === r.id && styles.active)}
+                      onClick={() => selectRouteInstant(r.id)}
                     >
                       {r.name}
+                      <Text style={{ fontSize: 20, color: '#9CA3AF', marginLeft: 8 }}>
+                        ({getRideRecordsByRoute ? getRideRecordsByRoute(r.id).length : 0}次)
+                      </Text>
                     </Button>
                   ))}
                 </View>
@@ -381,9 +437,11 @@ const RideListPage: React.FC = () => {
               </View>
             )}
 
-            <Button className={styles.filterApplyBtn} onClick={applyFilter}>
-              确定筛选
-            </Button>
+            {activeFilterType !== 'route' && (
+              <Button className={styles.filterApplyBtn} onClick={applyFilter}>
+                {activeFilterType === 'date' ? '应用日期筛选' : '应用距离筛选'}
+              </Button>
+            )}
           </View>
         </View>
       )}

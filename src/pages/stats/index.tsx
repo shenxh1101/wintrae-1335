@@ -32,11 +32,11 @@ const StatsPage: React.FC = () => {
   const getDailyStats = useAppStore(state => state.getDailyStats);
   const getSummary = useAppStore(state => state.getSummary);
 
-  const currentStats = useMemo(() => getDailyStats(period), [getDailyStats, period]);
-  const currentSummary = useMemo(() => getSummary(period), [getSummary, period]);
+  const currentStats = useMemo(() => getDailyStats(period), [getDailyStats, period, rideRecords]);
+  const currentSummary = useMemo(() => getSummary(period), [getSummary, period, rideRecords]);
   const currentGoals = useMemo(() => goals.filter(g =>
     period === 'week' ? g.period === 'weekly' : g.period === 'monthly'
-  ), [goals, period]);
+  ), [goals, period, rideRecords]);
 
   const totalStats = useMemo(() => {
     const completedRecords = rideRecords.filter(r => r.status === 'completed');

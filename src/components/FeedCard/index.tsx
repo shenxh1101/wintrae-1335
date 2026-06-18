@@ -11,9 +11,10 @@ export interface FeedCardProps {
   onClick?: () => void;
   onCommentClick?: () => void;
   onLikeClick?: () => { likes: number; isLiked: boolean } | void;
+  onRouteClick?: (routeId: string) => void;
 }
 
-const FeedCard: React.FC<FeedCardProps> = ({ feed, onClick, onCommentClick, onLikeClick }) => {
+const FeedCard: React.FC<FeedCardProps> = ({ feed, onClick, onCommentClick, onLikeClick, onRouteClick }) => {
   const [isLiked, setIsLiked] = useState(feed.isLiked);
   const [likes, setLikes] = useState(feed.likes);
 
@@ -86,10 +87,22 @@ const FeedCard: React.FC<FeedCardProps> = ({ feed, onClick, onCommentClick, onLi
       )}
 
       {feed.routeName && (
-        <View className={styles.routeTag}>
+        <View
+          className={styles.routeTag}
+          onClick={(e) => {
+            e.stopPropagation && e.stopPropagation();
+            if (onRouteClick && feed.routeId) {
+              onRouteClick(feed.routeId);
+            }
+          }}
+          style={onRouteClick && feed.routeId ? { cursor: 'pointer' } : {}}
+        >
           <Text className={styles.routeTagText}>🚴 {feed.routeName}</Text>
           {feed.distance && (
             <Text className={styles.routeTagDistance}>· {feed.distance}km</Text>
+          )}
+          {onRouteClick && feed.routeId && (
+            <Text style={{ fontSize: 20, marginLeft: 6, color: '#22C55E' }}>›</Text>
           )}
         </View>
       )}

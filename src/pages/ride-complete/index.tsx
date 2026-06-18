@@ -24,6 +24,7 @@ const RideCompletePage: React.FC = () => {
   const [showEquipmentPicker, setShowEquipmentPicker] = useState(false);
   const [record, setRecord] = useState<RideRecord | undefined>(() => getRideRecordById(rideId));
   const [hasAddedMileage, setHasAddedMileage] = useState(!!record?.equipmentId);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   React.useEffect(() => {
     const r = getRideRecordById(rideId);
@@ -100,27 +101,66 @@ const RideCompletePage: React.FC = () => {
     }, 600);
   };
 
-  const handleSelectEquipment = (eq: Equipment) => {
+  const handleGoEquipment = () => {
+    if (record?.equipmentId) {
+      Taro.switchTab({ url: '/pages/equipment/index' });
+    }
+  };
+
+  const handleGoEquipmentEdit = () => {
+    if (record?.equipmentId) {
+      Taro.navigateTo({ url: `/pages/equipment-edit/index?id=${record.equipmentId}` });
+    }
+  };
+
+  const handleSelectEquipment = async (eq: Equipment) => {
     if (hasAddedMileage) {
       Taro.showToast({ title: '已累计过里程', icon: 'none' });
       return;
     }
+
+    const eqBefore = equipments.find(e => e.id === eq.id);
+    const kmBefore = eqBefore?.totalKm || 0;
+    const partsBefore = eqBefore?.parts.map(p => ({ name: p.name, km: p.currentKm })) || [];
+
     Taro.showModal({
       title: '累计里程',
-      content: `确定将本次 ${formatDistance(record.distance)}km 累计到「${eq.name}」吗？\n\n这会更新轮胎、刹车、链条等所有部件的里程。`,
+      content: `确定将本次 ${formatDistance(record.distance)}km 累计到「${eq.name}」吗？\n\n当前里程：${kmBefore.toFixed(1)} km\n累计后将：${(kmBefore + record.distance).toFixed(1)} km\n\n这会同步更新轮胎、刹车、链条等所有部件的保养状态。`,
       confirmText: '确定累计',
       cancelText: '取消',
-      success: (res) => {
+      success: async (res) => {
         if (res.confirm) {
-          addEquipmentMileage(eq.id, record.distance);
-          updateRideRecord(record.id, {
-            equipmentId: eq.id,
-            equipmentName: eq.name
-          });
-          setHasAddedMileage(true);
-          setRecord(prev => prev ? { ...prev, equipmentId: eq.id, equipmentName: eq.name } : prev);
-          setShowEquipmentPicker(false);
-          Taro.showToast({ title: '已累计到' + eq.name, icon: 'success' });
+          setIsProcessing(true);
+          try {
+            await new Promise(resolve => setTimeout(resolve, 300));
+            addEquipmentMileage(eq.id, record.distance);
+            updateRideRecord(record.id, {
+              equipmentId: eq.id,
+              equipmentName: eq.name
+            });
+            setHasAddedMileage(true);
+            setRecord(prev => prev ? { ...prev, equipmentId: eq.id, equipmentName: eq.name } : prev);
+            setShowEquipmentPicker(false);
+
+            const updatedEq = useAppStore.getState().equipments.find(e => e.id === eq.id);
+            const newKm = updatedEq?.totalKm || 0;
+            Taro.showModal({
+              title: '✅ 累计成功',
+              content: `「${eq.name}」里程已更新：\n${kmBefore.toFixed(1)} km → ${newKm.toFixed(1)} km (+${record.distance.toFixed(1)} km)\n\n轮胎、刹车、链条等部件的保养状态已同步更新。`,
+              confirmText: '去装备页查看',
+              cancelText: '知道了',
+              success: (res2) => {
+                if (res2.confirm) {
+                  handleGoEquipment();
+                }
+              }
+            });
+          } catch (error) {
+            console.error('[RideComplete] Add mileage error:', error);
+            Taro.showToast({ title: '累计失败，请重试', icon: 'none' });
+          } finally {
+            setIsProcessing(false);
+          }
         }
       }
     });
@@ -254,7 +294,7 @@ const RideCompletePage: React.FC = () => {
       </View>
 
       <View className={styles.actionSection}>
-        {!hasAddedMileage && (
+        {!hasAddedMileage && !isProcessing && (
           <View style={{ marginBottom: 24 }}>
             <Button
               className={styles.secondaryBtn}
@@ -268,6 +308,35 @@ const RideCompletePage: React.FC = () => {
             </Text>
           </View>
         )}
+
+        {isProcessing && (
+          <View style={{ marginBottom: 24, textAlign: 'center' }}>
+            <Text style={{ fontSize: 28, color: '#22C55E' }}>⏳ 正在累计里程...</Text>
+          </View>
+        )}
+
+        {hasAddedMileage && record?.equipmentId && (
+          <View
+            onClick={handleGoEquipmentEdit}
+            style={{
+              marginBottom: 24, padding: 24, background: 'rgba(34, 197, 94, 0.08)',
+              borderRadius: 16, border: '2rpx solid rgba(34, 197, 94, 0.3)'
+            }}
+          >
+            <View style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View>
+                <Text style={{ fontSize: 28, fontWeight: 600, color: '#16A34A', marginBottom: 4 }}>
+                  ✅ 已累计到 {record.equipmentName}
+                </Text>
+                <Text style={{ fontSize: 24, color: '#6B7280' }}>
+                  车辆及部件保养状态已更新，点击查看详情 ›
+                </Text>
+              </View>
+              <Text style={{ fontSize: 32 }}>🚲</Text>
+            </View>
+          </View>
+        )}
+
         <View className={styles.actionRow}>
           <Button className={styles.primaryBtn} onClick={handlePublish}>
             ✏️ 分享心得

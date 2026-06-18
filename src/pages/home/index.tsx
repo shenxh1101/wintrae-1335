@@ -23,19 +23,26 @@ const HomePage: React.FC = () => {
 
   const routes = useAppStore(state => state.routes);
   const goals = useAppStore(state => state.goals);
+  const rideRecords = useAppStore(state => state.rideRecords);
   const getSummary = useAppStore(state => state.getSummary);
   const getCompletedRideRecords = useAppStore(state => state.getCompletedRideRecords);
 
-  const weeklySummary = useMemo(() => getSummary('week'), [getSummary]);
-  const monthlySummary = useMemo(() => getSummary('month'), [getSummary]);
-  const recentRides = useMemo(() => getCompletedRideRecords().slice(0, 5), [getCompletedRideRecords]);
+  const weeklySummary = useMemo(() => getSummary('week'), [getSummary, rideRecords]);
+  const monthlySummary = useMemo(() => getSummary('month'), [getSummary, rideRecords]);
+  const recentRides = useMemo(() => getCompletedRideRecords().slice(0, 5), [getCompletedRideRecords, rideRecords]);
 
   useEffect(() => {
     console.log('[HomePage] Mounted, ride status:', status);
   }, [status]);
 
-  const weeklyGoal = goals.find(g => g.period === 'weekly' && g.unit === 'km');
-  const goalPercent = weeklyGoal ? Math.min(100, (weeklyGoal.current / weeklyGoal.target) * 100) : 0;
+  const weeklyGoal = useMemo(
+    () => goals.find(g => g.period === 'weekly' && g.unit === 'km'),
+    [goals, rideRecords]
+  );
+  const goalPercent = useMemo(
+    () => weeklyGoal ? Math.min(100, (weeklyGoal.current / weeklyGoal.target) * 100) : 0,
+    [weeklyGoal]
+  );
 
   const todayDate = dayjs().format('M月D日 dddd');
   const hour = dayjs().hour();

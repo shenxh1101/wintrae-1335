@@ -34,6 +34,11 @@ const FeedPage: React.FC = () => {
     return toggleFeedLike(feedId);
   };
 
+  const handleRouteClick = (routeId: string) => {
+    Taro.vibrateShort({ type: 'light' });
+    Taro.navigateTo({ url: `/pages/route-detail/index?id=${routeId}` });
+  };
+
   return (
     <View className={styles.feedPage}>
       <View className={styles.pageHeader}>
@@ -71,6 +76,7 @@ const FeedPage: React.FC = () => {
               feed={feed}
               onCommentClick={() => goComment(feed.id)}
               onLikeClick={() => handleLike(feed.id)}
+              onRouteClick={handleRouteClick}
             />
           ))
         ) : (

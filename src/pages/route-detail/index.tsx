@@ -68,7 +68,31 @@ const RouteDetailPage: React.FC = () => {
       duration: records.reduce((sum, r) => sum + r.duration, 0) / records.length
     };
 
-    return { best, avg, total: records.length };
+    const first = records[records.length - 1];
+    const latest = records[0];
+    const speedChange = ((latest.avgSpeed - first.avgSpeed) / first.avgSpeed) * 100;
+    const distanceChange = ((latest.distance - first.distance) / first.distance) * 100;
+
+    const trend = {
+      speed: {
+        value: speedChange,
+        direction: speedChange > 2 ? 'up' : speedChange < -2 ? 'down' : 'flat',
+        text: speedChange > 2 ? `均速提升 ${speedChange.toFixed(1)}%` : speedChange < -2 ? `均速下降 ${Math.abs(speedChange).toFixed(1)}%` : '均速持平'
+      },
+      distance: {
+        value: distanceChange,
+        direction: distanceChange > 2 ? 'up' : distanceChange < -2 ? 'down' : 'flat',
+        text: distanceChange > 2 ? `里程增加 ${distanceChange.toFixed(1)}%` : distanceChange < -2 ? `里程减少 ${Math.abs(distanceChange).toFixed(1)}%` : '里程持平'
+      }
+    };
+
+    const bestRide = {
+      distance: records.find(r => Math.abs(r.distance - best.distance) < 0.1),
+      avgSpeed: records.find(r => Math.abs(r.avgSpeed - best.avgSpeed) < 0.1),
+      elevation: records.find(r => Math.abs(r.elevation - best.elevation) < 0.1)
+    };
+
+    return { best, avg, total: records.length, trend, bestRide };
   }, [allRideRecords]);
 
   const getTrend = (records: RideRecord[], key: keyof RideRecord, higherIsBetter = true) => {
@@ -96,8 +120,11 @@ const RouteDetailPage: React.FC = () => {
     const latest = allRideRecords[0];
     const avg = reviewStats.avg;
     const best = reviewStats.best;
+    const trend = reviewStats.trend;
 
-    const content = `「${route.name}」路线复盘📊\n\n共骑了${reviewStats.total}次\n平均里程：${avg.distance.toFixed(1)}km，平均均速：${avg.avgSpeed.toFixed(1)}km/h\n最佳均速：${best.avgSpeed.toFixed(1)}km/h，最高爬升：${best.elevation.toFixed(0)}m\n\n最近一次：${latest.distance.toFixed(1)}km，${formatDurationShort(latest.duration)}，均速${latest.avgSpeed.toFixed(1)}km/h${latest.isNewPB ? ' 🏆 新纪录！' : ''}`;
+    const trendEmoji = trend.speed.direction === 'up' ? '📈' : trend.speed.direction === 'down' ? '📉' : '➡️';
+
+    const content = `「${route.name}」路线复盘📊\n\n📈 进步趋势：\n${trend.speed.text}\n${trend.distance.text}\n\n📊 历史数据（共${reviewStats.total}次）：\n平均里程：${avg.distance.toFixed(1)}km\n平均均速：${avg.avgSpeed.toFixed(1)}km/h\n最佳均速：${best.avgSpeed.toFixed(1)}km/h 🏆\n最高爬升：${best.elevation.toFixed(0)}m ⛰️\n\n${trendEmoji} 最近一次：\n${latest.distance.toFixed(1)}km · ${formatDurationShort(latest.duration)} · 均速${latest.avgSpeed.toFixed(1)}km/h${latest.isNewPB ? ' · 🏆 新纪录！' : ''}`;
 
     addFeed({
       content,
@@ -297,6 +324,89 @@ const RouteDetailPage: React.FC = () => {
                 发布动态
               </Button>
             </View>
+
+            {reviewStats && (
+              <View style={{
+                display: 'flex',
+                gap: 16,
+                marginBottom: 24,
+                flexWrap: 'wrap'
+              }}>
+                <View style={{
+                  flex: 1,
+                  minWidth: '45%',
+                  padding: 20,
+                  background: reviewStats.trend.speed.direction === 'up' ? 'rgba(34, 197, 94, 0.08)' : reviewStats.trend.speed.direction === 'down' ? 'rgba(239, 68, 68, 0.08)' : 'rgba(156, 163, 175, 0.1)',
+                  borderRadius: 16,
+                  border: `2rpx solid ${reviewStats.trend.speed.direction === 'up' ? 'rgba(34, 197, 94, 0.3)' : reviewStats.trend.speed.direction === 'down' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(156, 163, 175, 0.3)'}`
+                }}>
+                  <Text style={{ fontSize: 24, color: '#6B7280', marginBottom: 8, display: 'block' }}>📈 均速趋势</Text>
+                  <Text style={{
+                    fontSize: 32,
+                    fontWeight: 700,
+                    color: reviewStats.trend.speed.direction === 'up' ? '#16A34A' : reviewStats.trend.speed.direction === 'down' ? '#DC2626' : '#6B7280'
+                  }}>
+                    {reviewStats.trend.speed.direction === 'up' ? '↑' : reviewStats.trend.speed.direction === 'down' ? '↓' : '→'}
+                    {Math.abs(reviewStats.trend.speed.value).toFixed(1)}%
+                  </Text>
+                  <Text style={{ fontSize: 22, color: '#6B7280', marginTop: 4, display: 'block' }}>
+                    {reviewStats.trend.speed.direction === 'up' ? '表现不错，继续保持！' : reviewStats.trend.speed.direction === 'down' ? '最近速度下降了，加油！' : '状态稳定，再接再厉！'}
+                  </Text>
+                </View>
+
+                <View style={{
+                  flex: 1,
+                  minWidth: '45%',
+                  padding: 20,
+                  background: reviewStats.trend.distance.direction === 'up' ? 'rgba(34, 197, 94, 0.08)' : reviewStats.trend.distance.direction === 'down' ? 'rgba(239, 68, 68, 0.08)' : 'rgba(156, 163, 175, 0.1)',
+                  borderRadius: 16,
+                  border: `2rpx solid ${reviewStats.trend.distance.direction === 'up' ? 'rgba(34, 197, 94, 0.3)' : reviewStats.trend.distance.direction === 'down' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(156, 163, 175, 0.3)'}`
+                }}>
+                  <Text style={{ fontSize: 24, color: '#6B7280', marginBottom: 8, display: 'block' }}>🛣️ 里程趋势</Text>
+                  <Text style={{
+                    fontSize: 32,
+                    fontWeight: 700,
+                    color: reviewStats.trend.distance.direction === 'up' ? '#16A34A' : reviewStats.trend.distance.direction === 'down' ? '#DC2626' : '#6B7280'
+                  }}>
+                    {reviewStats.trend.distance.direction === 'up' ? '↑' : reviewStats.trend.distance.direction === 'down' ? '↓' : '→'}
+                    {Math.abs(reviewStats.trend.distance.value).toFixed(1)}%
+                  </Text>
+                  <Text style={{ fontSize: 22, color: '#6B7280', marginTop: 4, display: 'block' }}>
+                    对比第一次骑行
+                  </Text>
+                </View>
+              </View>
+            )}
+
+            {reviewStats?.bestRide.avgSpeed && (
+              <View
+                onClick={() => goRideDetail(reviewStats.bestRide.avgSpeed!.id)}
+                style={{
+                  marginBottom: 24,
+                  padding: 20,
+                  background: 'linear-gradient(135deg, rgba(250, 204, 21, 0.15), rgba(245, 158, 11, 0.1))',
+                  borderRadius: 16,
+                  border: '2rpx solid rgba(245, 158, 11, 0.4)',
+                  cursor: 'pointer'
+                }}
+              >
+                <View style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <View>
+                    <Text style={{ fontSize: 24, color: '#B45309', fontWeight: 600, marginBottom: 8, display: 'block' }}>
+                      🏆 最佳均速纪录
+                    </Text>
+                    <Text style={{ fontSize: 36, fontWeight: 700, color: '#92400E' }}>
+                      {reviewStats.best.avgSpeed.toFixed(1)}
+                      <Text style={{ fontSize: 24, color: '#B45309', fontWeight: 500 }}> km/h</Text>
+                    </Text>
+                    <Text style={{ fontSize: 22, color: '#92400E', marginTop: 8, display: 'block' }}>
+                      {dayjs(reviewStats.bestRide.avgSpeed.startedAt).format('YYYY年MM月DD日 HH:mm')}
+                    </Text>
+                  </View>
+                  <Text style={{ fontSize: 24, color: '#B45309' }}>查看详情 ›</Text>
+                </View>
+              </View>
+            )}
 
             <View className={styles.reviewCompareTable}>
               <View className={styles.reviewTable} style={{ display: 'table' }}>
