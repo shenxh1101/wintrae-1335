@@ -28,6 +28,9 @@ export interface RideRecord {
   id: string;
   routeId?: string;
   routeName?: string;
+  equipmentId?: string;
+  equipmentName?: string;
+  isNewPB?: boolean;
   distance: number;
   duration: number;
   avgSpeed: number;
@@ -79,6 +82,7 @@ export interface Feed {
   images: string[];
   routeId?: string;
   routeName?: string;
+  rideId?: string;
   distance?: number;
   likes: number;
   isLiked: boolean;

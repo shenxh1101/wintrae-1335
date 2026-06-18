@@ -27,6 +27,19 @@ const FeedCommentPage: React.FC = () => {
     return feed?.likes || 0;
   });
 
+  React.useEffect(() => {
+    const freshFeed = feeds.find(f => f.id === feedId);
+    if (freshFeed) {
+      setLocalFeed(freshFeed);
+      setIsLiked(freshFeed.isLiked);
+      setLikesCount(freshFeed.likes);
+    }
+    const freshComments = getComments(feedId);
+    if (freshComments.length > 0) {
+      setLocalComments(freshComments);
+    }
+  }, [feeds, feedId, getComments]);
+
   const feed = useMemo(() => localFeed || feeds.find(f => f.id === feedId), [localFeed, feeds, feedId]);
   const comments = useMemo(() => localComments.length > 0 ? localComments : getComments(feedId), [localComments, getComments, feedId]);
 

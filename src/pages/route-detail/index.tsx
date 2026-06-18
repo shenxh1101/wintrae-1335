@@ -38,14 +38,80 @@ const RouteDetailPage: React.FC = () => {
     description: ''
   });
 
+  const addFeed = useAppStore(state => state.addFeed);
+
   const route = useMemo(() => routes.find(r => r.id === routeId), [routes, routeId]);
-  const rideHistory = useMemo(
-    () => getRideRecordsByRoute(routeId).slice(0, 5),
+  const allRideRecords = useMemo(
+    () => getRideRecordsByRoute(routeId).slice(0, 10),
     [getRideRecordsByRoute, routeId]
   );
+  const rideHistory = useMemo(
+    () => allRideRecords.slice(0, 5),
+    [allRideRecords]
+  );
+
+  const reviewStats = useMemo(() => {
+    const records = allRideRecords;
+    if (records.length < 2) return null;
+
+    const best = {
+      distance: Math.max(...records.map(r => r.distance)),
+      avgSpeed: Math.max(...records.map(r => r.avgSpeed)),
+      elevation: Math.max(...records.map(r => r.elevation)),
+      duration: Math.min(...records.map(r => r.duration))
+    };
+
+    const avg = {
+      distance: records.reduce((sum, r) => sum + r.distance, 0) / records.length,
+      avgSpeed: records.reduce((sum, r) => sum + r.avgSpeed, 0) / records.length,
+      elevation: records.reduce((sum, r) => sum + r.elevation, 0) / records.length,
+      duration: records.reduce((sum, r) => sum + r.duration, 0) / records.length
+    };
+
+    return { best, avg, total: records.length };
+  }, [allRideRecords]);
+
+  const getTrend = (records: RideRecord[], key: keyof RideRecord, higherIsBetter = true) => {
+    if (records.length < 2) return null;
+    const first = records[0][key] as number;
+    const last = records[records.length - 1][key] as number;
+    const diff = last - first;
+    const percent = first === 0 ? 0 : (diff / first) * 100;
+    if (Math.abs(percent) < 2) return { icon: '→', cls: 'flat', text: '持平' };
+    const isGood = higherIsBetter ? diff > 0 : diff < 0;
+    return {
+      icon: diff > 0 ? '↑' : '↓',
+      cls: isGood ? 'up' : 'down',
+      text: `${diff > 0 ? '+' : ''}${percent.toFixed(1)}%`
+    };
+  };
 
   const goRideDetail = (id: string) => {
     Taro.navigateTo({ url: `/pages/ride-detail/index?id=${id}` });
+  };
+
+  const handlePublishReview = () => {
+    if (!route || !reviewStats) return;
+
+    const latest = allRideRecords[0];
+    const avg = reviewStats.avg;
+    const best = reviewStats.best;
+
+    const content = `「${route.name}」路线复盘📊\n\n共骑了${reviewStats.total}次\n平均里程：${avg.distance.toFixed(1)}km，平均均速：${avg.avgSpeed.toFixed(1)}km/h\n最佳均速：${best.avgSpeed.toFixed(1)}km/h，最高爬升：${best.elevation.toFixed(0)}m\n\n最近一次：${latest.distance.toFixed(1)}km，${formatDurationShort(latest.duration)}，均速${latest.avgSpeed.toFixed(1)}km/h${latest.isNewPB ? ' 🏆 新纪录！' : ''}`;
+
+    addFeed({
+      content,
+      images: [],
+      routeId: route.id,
+      routeName: route.name,
+      distance: latest.distance
+    });
+
+    Taro.vibrateShort({ type: 'medium' });
+    Taro.showToast({ title: '已发布到动态', icon: 'success' });
+    setTimeout(() => {
+      Taro.switchTab({ url: '/pages/feed/index' });
+    }, 800);
   };
 
   const handleBack = () => {
@@ -220,8 +286,109 @@ const RouteDetailPage: React.FC = () => {
           </View>
         )}
 
+        {allRideRecords.length >= 2 && (
+          <View className={styles.reviewSection}>
+            <View className={styles.reviewHeader}>
+              <Text className={styles.reviewTitle}>
+                <Text className={styles.reviewTitleEmoji}>📊</Text>
+                路线复盘
+              </Text>
+              <Button className={styles.reviewPublishBtn} onClick={handlePublishReview}>
+                发布动态
+              </Button>
+            </View>
+
+            <View className={styles.reviewCompareTable}>
+              <View className={styles.reviewTable} style={{ display: 'table' }}>
+                <View style={{ display: 'table-row' }}>
+                  <Text className={styles.reviewTable} style={{ display: 'table-cell' }}>日期</Text>
+                  <Text className={styles.reviewTable} style={{ display: 'table-cell' }}>里程</Text>
+                  <Text className={styles.reviewTable} style={{ display: 'table-cell' }}>均速</Text>
+                  <Text className={styles.reviewTable} style={{ display: 'table-cell' }}>爬升</Text>
+                </View>
+                {allRideRecords.map((ride, idx) => {
+                  const speedTrend = getTrend(allRideRecords.slice(idx), 'avgSpeed');
+                  return (
+                    <View key={ride.id} onClick={() => goRideDetail(ride.id)} style={{ display: 'table-row', cursor: 'pointer' }}>
+                      <View className={styles.reviewTable} style={{ display: 'table-cell' }}>
+                        <View className={styles.reviewDateCell}>
+                          <Text className={styles.reviewDate}>
+                            {dayjs(ride.startedAt).format('MM-DD')}
+                            {ride.isNewPB && <Text className={styles.reviewPB}>🏆PB</Text>}
+                          </Text>
+                          <Text className={styles.reviewTime}>{dayjs(ride.startedAt).format('HH:mm')}</Text>
+                        </View>
+                      </View>
+                      <Text className={styles.reviewTable} style={{ display: 'table-cell' }}>
+                        <Text className={ride.distance === reviewStats?.best.distance ? styles.reviewBest : ''}>
+                          {ride.distance.toFixed(1)}
+                        </Text>
+                        <Text style={{ fontSize: 20, color: '#9CA3AF' }}>km</Text>
+                      </Text>
+                      <Text className={styles.reviewTable} style={{ display: 'table-cell' }}>
+                        <Text className={ride.avgSpeed === reviewStats?.best.avgSpeed ? styles.reviewBest : ''}>
+                          {ride.avgSpeed.toFixed(1)}
+                        </Text>
+                        <Text style={{ fontSize: 20, color: '#9CA3AF' }}>km/h</Text>
+                        {speedTrend && (
+                          <Text className={`${styles.reviewTrend} ${styles[speedTrend.cls]}`}>
+                            {speedTrend.icon}
+                          </Text>
+                        )}
+                      </Text>
+                      <Text className={styles.reviewTable} style={{ display: 'table-cell' }}>
+                        <Text className={ride.elevation === reviewStats?.best.elevation ? styles.reviewBest : ''}>
+                          {ride.elevation.toFixed(0)}
+                        </Text>
+                        <Text style={{ fontSize: 20, color: '#9CA3AF' }}>m</Text>
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+
+            {reviewStats && (
+              <View className={styles.reviewSummary}>
+                <View className={styles.reviewSummaryItem}>
+                  <Text className={styles.reviewSummaryLabel}>总次数</Text>
+                  <Text className={styles.reviewSummaryValue}>{reviewStats.total}</Text>
+                  <Text className={styles.reviewSummaryUnit}>次</Text>
+                </View>
+                <View className={styles.reviewSummaryItem}>
+                  <Text className={styles.reviewSummaryLabel}>平均里程</Text>
+                  <Text className={styles.reviewSummaryValue}>{reviewStats.avg.distance.toFixed(1)}</Text>
+                  <Text className={styles.reviewSummaryUnit}>km</Text>
+                </View>
+                <View className={styles.reviewSummaryItem}>
+                  <Text className={styles.reviewSummaryLabel}>最佳均速</Text>
+                  <Text className={styles.reviewSummaryValue}>{reviewStats.best.avgSpeed.toFixed(1)}</Text>
+                  <Text className={styles.reviewSummaryUnit}>km/h</Text>
+                </View>
+                <View className={styles.reviewSummaryItem}>
+                  <Text className={styles.reviewSummaryLabel}>最高爬升</Text>
+                  <Text className={styles.reviewSummaryValue}>{reviewStats.best.elevation.toFixed(0)}</Text>
+                  <Text className={styles.reviewSummaryUnit}>m</Text>
+                </View>
+              </View>
+            )}
+          </View>
+        )}
+
+        {allRideRecords.length > 0 && allRideRecords.length < 2 && (
+          <View className={styles.reviewSection}>
+            <View className={styles.reviewEmpty}>
+              <Text className={styles.reviewEmptyIcon}>📊</Text>
+              <Text className={styles.reviewEmptyText}>
+                再骑一次「{route.name}」路线{'\n'}
+                就能看到路线复盘和成绩对比了 🏃
+              </Text>
+            </View>
+          </View>
+        )}
+
         <View className={styles.sectionHeader}>
-          <Text className={styles.sectionTitle}>�📍 路线标记点</Text>
+          <Text className={styles.sectionTitle}>📍 路线标记点</Text>
           <Button className={styles.addBtn} onClick={handleAddPoint}>
             <Text>+ 添加</Text>
           </Button>

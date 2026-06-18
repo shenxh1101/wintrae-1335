@@ -2,13 +2,14 @@ import React, { useMemo } from 'react';
 import { View, Text, Button, ScrollView } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
 import dayjs from 'dayjs';
+import classnames from 'classnames';
 import styles from './index.module.scss';
 import { useAppStore } from '@/store/appStore';
 import {
   formatDistance, formatDuration, formatDurationShort,
-  formatSpeed, formatCalories, formatDateFull
+  formatSpeed, formatCalories, formatDateFull, formatDate
 } from '@/utils/format';
-import type { RideRecord } from '@/types';
+import type { RideRecord, Feed, Equipment } from '@/types';
 
 const RideDetailPage: React.FC = () => {
   const router = useRouter();
@@ -16,10 +17,23 @@ const RideDetailPage: React.FC = () => {
 
   const getRideRecordById = useAppStore(state => state.getRideRecordById);
   const addFeed = useAppStore(state => state.addFeed);
+  const getFeedsByRideId = useAppStore(state => state.getFeedsByRideId);
+  const equipments = useAppStore(state => state.equipments);
+  const routes = useAppStore(state => state.routes);
 
   const record: RideRecord | undefined = useMemo(
     () => getRideRecordById(rideId),
     [getRideRecordById, rideId]
+  );
+
+  const relatedFeeds = useMemo(
+    () => getFeedsByRideId(rideId),
+    [getFeedsByRideId, rideId]
+  );
+
+  const equipment: Equipment | undefined = useMemo(
+    () => record?.equipmentId ? equipments.find(e => e.id === record.equipmentId) : undefined,
+    [equipments, record?.equipmentId]
   );
 
   if (!record) {
@@ -52,14 +66,36 @@ const RideDetailPage: React.FC = () => {
     }
   };
 
+  const goRouteDetail = () => {
+    if (record?.routeId) {
+      Taro.navigateTo({ url: `/pages/route-detail/index?id=${record.routeId}` });
+    }
+  };
+
+  const goEquipmentEdit = () => {
+    if (record?.equipmentId) {
+      Taro.navigateTo({ url: `/pages/equipment-edit/index?id=${record.equipmentId}` });
+    }
+  };
+
+  const goFeedDetail = (feedId: string) => {
+    Taro.navigateTo({ url: `/pages/feed-comment/index?id=${feedId}` });
+  };
+
+  const goPublish = () => {
+    Taro.navigateTo({ url: `/pages/feed-publish/index?rideId=${record.id}` });
+  };
+
   const handleShare = () => {
     const routeText = record.routeName ? `「${record.routeName}」路线` : '';
-    const content = `今天骑行${routeText}骑行了${formatDistance(record.distance)}公里，均速${formatSpeed(record.avgSpeed)}km/h，消耗了${formatCalories(record.calories)}大卡！🚴‍♂️`;
+    const pbText = record.isNewPB ? '🏆 刷新了个人最佳！' : '';
+    const content = `今天骑行${routeText}骑行了${formatDistance(record.distance)}公里，均速${formatSpeed(record.avgSpeed)}km/h，消耗了${formatCalories(record.calories)}大卡！${pbText} 🚴‍♂️`.trim();
     addFeed({
       content,
       images: [],
       routeId: record.routeId,
       routeName: record.routeName,
+      rideId: record.id,
       distance: record.distance
     });
     Taro.showToast({ title: '已分享到动态', icon: 'success' });
@@ -73,6 +109,15 @@ const RideDetailPage: React.FC = () => {
       <View className={styles.pageHeader}>
         <Text className={styles.dateText}>
           {dateText} · {startTimeText}-{endTimeText}
+          {record.isNewPB && (
+            <Text style={{
+              display: 'inline-block', marginLeft: 12, padding: '4rpx 12rpx',
+              background: 'rgba(245, 158, 11, 0.3)', color: '#FEF3C7',
+              borderRadius: 20, fontSize: 22, fontWeight: 600
+            }}>
+              🏆 新纪录
+            </Text>
+          )}
         </Text>
         <View className={styles.distanceRow}>
           <Text className={styles.distanceValue}>{formatDistance(record.distance)}</Text>
@@ -163,7 +208,7 @@ const RideDetailPage: React.FC = () => {
             <View className={styles.infoRow}>
               <Text className={styles.infoLabel}>关联路线</Text>
               <View
-                onClick={handleGoRoute}
+                onClick={goRouteDetail}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -175,10 +220,74 @@ const RideDetailPage: React.FC = () => {
               </View>
             </View>
           )}
+          {equipment && (
+            <View className={styles.infoRow}>
+              <Text className={styles.infoLabel}>使用车辆</Text>
+              <View
+                onClick={goEquipmentEdit}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  color: '#3B82F6',
+                  fontWeight: 500
+                }}
+              >
+                <Text>🚲 {equipment.name} ›</Text>
+              </View>
+            </View>
+          )}
+          {record.isNewPB && (
+            <View className={styles.infoRow}>
+              <Text className={styles.infoLabel}>个人最佳</Text>
+              <Text style={{ color: '#B45309', fontWeight: 600 }}>
+                🏆 本次刷新了个人纪录
+              </Text>
+            </View>
+          )}
         </View>
       </View>
 
+      {relatedFeeds.length > 0 && (
+        <View className={styles.sectionWrap}>
+          <View className={styles.infoCard}>
+            <View className={styles.sectionTitle}>
+              <Text className={styles.sectionEmoji}>💬</Text>
+              相关动态 ({relatedFeeds.length})
+            </View>
+            {relatedFeeds.map((feed: Feed) => (
+              <View
+                key={feed.id}
+                onClick={() => goFeedDetail(feed.id)}
+                className={styles.infoRow}
+                style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 8 }}
+              >
+                <Text style={{ fontSize: 28, color: '#1F2937', lineHeight: 1.5 }}>
+                  {feed.content}
+                </Text>
+                <View style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+                  <Text style={{ fontSize: 24, color: '#6B7280' }}>
+                    {formatDate(feed.createdAt)}
+                  </Text>
+                  <Text style={{ fontSize: 24, color: '#6B7280' }}>
+                    ❤️ {feed.likes}
+                  </Text>
+                  <Text style={{ fontSize: 24, color: '#6B7280' }}>
+                    💬 {feed.commentsCount}
+                  </Text>
+                  <Text style={{ fontSize: 24, color: '#22C55E' }}>
+                    查看详情 ›
+                  </Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        </View>
+      )}
+
       <View className={styles.actionRow}>
+        <Button className={styles.secondaryBtn} onClick={goPublish}>
+          ✏️ 分享心得
+        </Button>
         <Button className={styles.secondaryBtn} onClick={handleShare}>
           📤 分享
         </Button>

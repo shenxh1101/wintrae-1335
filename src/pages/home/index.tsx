@@ -59,6 +59,10 @@ const HomePage: React.FC = () => {
     Taro.switchTab({ url: '/pages/stats/index' });
   };
 
+  const goRideList = () => {
+    Taro.navigateTo({ url: '/pages/ride-list/index' });
+  };
+
   return (
     <ScrollView
       className={styles.homePage}
@@ -202,9 +206,21 @@ const HomePage: React.FC = () => {
             <Text className={styles.historyTitleEmoji}>📜</Text>
             最近骑行记录
           </Text>
-          <Button className={styles.historyMoreBtn} onClick={goStats}>
-            更多 ›
-          </Button>
+          <View style={{ display: 'flex', gap: 8 }}>
+            <Button
+              className={styles.historyMoreBtn}
+              style={{
+                background: 'rgba(59, 130, 246, 0.15)',
+                color: '#3B82F6'
+              }}
+              onClick={goRideList}
+            >
+              📋 记录库
+            </Button>
+            <Button className={styles.historyMoreBtn} onClick={goStats}>
+              统计 ›
+            </Button>
+          </View>
         </View>
 
         {recentRides.length === 0 ? (

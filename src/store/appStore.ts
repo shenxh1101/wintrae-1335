@@ -21,6 +21,7 @@ interface AppState {
   likedFeeds: Record<string, boolean>;
 
   addRideRecord: (record: RideRecord) => void;
+  updateRideRecord: (id: string, updates: Partial<RideRecord>) => void;
   addRoute: (route: Omit<Route, 'id' | 'useCount' | 'createdAt' | 'points' | 'coverImage' | 'isFavorite'> & { coverImage?: string }) => void;
   updateRoute: (id: string, updates: Partial<Route>) => void;
   toggleRouteFavorite: (id: string) => void;
@@ -31,7 +32,7 @@ interface AppState {
   addFeed: (feed: Omit<Feed, 'id' | 'likes' | 'isLiked' | 'commentsCount' | 'comments' | 'createdAt' | 'userId' | 'userName' | 'userAvatar'>) => void;
   toggleFeedLike: (feedId: string) => { likes: number; isLiked: boolean };
   addComment: (feedId: string, comment: Omit<FeedComment, 'id' | 'createdAt' | 'likes' | 'userId' | 'userName' | 'userAvatar'>) => FeedComment;
-  updatePersonalBest: (record: RideRecord) => void;
+  updatePersonalBest: (record: RideRecord) => { hasNewPB: boolean; newPBs: PersonalBest[] };
   getDailyStats: (period: 'week' | 'month') => DailyStat[];
   getSummary: (period: 'week' | 'month') => { distance: number; duration: number; rides: number; calories: number };
   getComments: (feedId: string) => FeedComment[];
@@ -39,6 +40,15 @@ interface AppState {
   getRideRecordById: (id: string) => RideRecord | undefined;
   getRideRecordsByRoute: (routeId: string) => RideRecord[];
   getCompletedRideRecords: () => RideRecord[];
+  addEquipmentMileage: (equipmentId: string, distance: number) => void;
+  getFeedsByRideId: (rideId: string) => Feed[];
+  filterRideRecords: (filters: {
+    routeId?: string;
+    startDate?: string;
+    endDate?: string;
+    minDistance?: number;
+    maxDistance?: number;
+  }) => RideRecord[];
 }
 
 const STORAGE_KEY = 'ridetrack_app_state_v1';
@@ -95,10 +105,11 @@ export const useAppStore = create<AppState>()(
 
       addRideRecord: (record) => {
         console.log('[AppStore] Adding ride record:', record);
+        const pbResult = get().updatePersonalBest(record);
+        const recordWithPB = { ...record, isNewPB: pbResult.hasNewPB };
         set((state) => ({
-          rideRecords: [...state.rideRecords, record]
+          rideRecords: [...state.rideRecords, recordWithPB]
         }));
-        get().updatePersonalBest(record);
         const distance = +record.distance.toFixed(1);
         set((state) => ({
           goals: state.goals.map(g => {
@@ -120,6 +131,15 @@ export const useAppStore = create<AppState>()(
           })
         }));
         Taro.vibrateShort({ type: 'heavy' });
+      },
+
+      updateRideRecord: (id, updates) => {
+        console.log('[AppStore] Updating ride record:', id, updates);
+        set((state) => ({
+          rideRecords: state.rideRecords.map(r =>
+            r.id === id ? { ...r, ...updates } : r
+          )
+        }));
       },
 
       addRoute: (routeData) => {
@@ -303,6 +323,7 @@ export const useAppStore = create<AppState>()(
         console.log('[AppStore] Checking personal bests against new record');
         const hours = record.duration / 3600;
         const avgSpeed = hours > 0 ? record.distance / hours : 0;
+        const achieved: PersonalBest[] = [];
 
         set((state) => {
           const newPBs = [...state.personalBests];
@@ -312,11 +333,13 @@ export const useAppStore = create<AppState>()(
             const idx = newPBs.findIndex(p => p.name === name);
             if (idx >= 0 && newValue > newPBs[idx].value) {
               console.log(`[AppStore] New PB: ${name} ${newValue}${unit} (old: ${newPBs[idx].value})`);
-              newPBs[idx] = {
+              const updated = {
                 ...newPBs[idx],
                 value: Math.round(newValue * 10) / 10,
                 achievedAt: nowStr
               };
+              newPBs[idx] = updated;
+              achieved.push(updated);
               return true;
             }
             return false;
@@ -328,6 +351,8 @@ export const useAppStore = create<AppState>()(
 
           return { personalBests: newPBs };
         });
+
+        return { hasNewPB: achieved.length > 0, newPBs: achieved };
       },
 
       getDailyStats: (period) => {
@@ -389,6 +414,48 @@ export const useAppStore = create<AppState>()(
         return get().rideRecords
           .filter(r => r.status === 'completed')
           .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime());
+      },
+
+      addEquipmentMileage: (equipmentId, distance) => {
+        console.log('[AppStore] Adding mileage to equipment:', equipmentId, distance);
+        set((state) => ({
+          equipments: state.equipments.map(eq =>
+            eq.id === equipmentId
+              ? {
+                  ...eq,
+                  totalKm: +(eq.totalKm + distance).toFixed(1),
+                  parts: eq.parts.map(p => ({
+                    ...p,
+                    currentKm: +(p.currentKm + distance).toFixed(1)
+                  }))
+                }
+              : eq
+          )
+        }));
+      },
+
+      getFeedsByRideId: (rideId) => {
+        return get().feeds.filter(f => f.rideId === rideId);
+      },
+
+      filterRideRecords: (filters) => {
+        let records = get().rideRecords.filter(r => r.status === 'completed');
+        if (filters.routeId) {
+          records = records.filter(r => r.routeId === filters.routeId);
+        }
+        if (filters.startDate) {
+          records = records.filter(r => r.startedAt >= filters.startDate!);
+        }
+        if (filters.endDate) {
+          records = records.filter(r => r.startedAt <= filters.endDate! + 'T23:59:59');
+        }
+        if (filters.minDistance) {
+          records = records.filter(r => r.distance >= filters.minDistance!);
+        }
+        if (filters.maxDistance) {
+          records = records.filter(r => r.distance <= filters.maxDistance!);
+        }
+        return records.sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime();
       }
     }),
     {

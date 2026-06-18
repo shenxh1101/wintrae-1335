@@ -65,6 +65,10 @@ const StatsPage: React.FC = () => {
     Taro.navigateTo({ url: `/pages/ride-detail/index?id=${id}` });
   };
 
+  const goRideList = () => {
+    Taro.navigateTo({ url: '/pages/ride-list/index' });
+  };
+
   const goalColors = ['#22C55E', '#3B82F6', '#8B5CF6', '#F59E0B'];
 
   const summaryItems = useMemo(() => ([
@@ -211,7 +215,24 @@ const StatsPage: React.FC = () => {
         </View>
 
         <View className={styles.ridesSection}>
-          <Text className={styles.sectionTitle}>🚴 {period === 'week' ? '本周' : '本月'}骑行记录</Text>
+          <View style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+            <Text className={styles.sectionTitle} style={{ marginBottom: 0 }}>
+              🚴 {period === 'week' ? '本周' : '本月'}骑行记录
+            </Text>
+            <Button
+              onClick={goRideList}
+              style={{
+                padding: '8rpx 20rpx',
+                background: 'rgba(59, 130, 246, 0.15)',
+                color: '#3B82F6',
+                borderRadius: 20,
+                fontSize: 24,
+                fontWeight: 500
+              }}
+            >
+              📋 完整记录库 ›
+            </Button>
+          </View>
           {periodRides.length === 0 ? (
             <View className={styles.rideListEmpty}>
               <Text className={styles.rideListEmptyIcon}>🚲</Text>

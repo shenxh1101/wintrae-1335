@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { View, Text, Button, ScrollView } from '@tarojs/components';
+import React, { useMemo, useState } from 'react';
+import { View, Text, Button, ScrollView, Image } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
 import dayjs from 'dayjs';
 import styles from './index.module.scss';
@@ -8,7 +8,7 @@ import {
   formatDistance, formatDuration, formatDurationShort,
   formatSpeed, formatCalories, formatDateFull
 } from '@/utils/format';
-import type { RideRecord, PersonalBest } from '@/types';
+import type { RideRecord, PersonalBest, Equipment } from '@/types';
 
 const RideCompletePage: React.FC = () => {
   const router = useRouter();
@@ -17,11 +17,21 @@ const RideCompletePage: React.FC = () => {
   const getRideRecordById = useAppStore(state => state.getRideRecordById);
   const personalBests = useAppStore(state => state.personalBests);
   const addFeed = useAppStore(state => state.addFeed);
+  const equipments = useAppStore(state => state.equipments);
+  const addEquipmentMileage = useAppStore(state => state.addEquipmentMileage);
+  const updateRideRecord = useAppStore(state => state.updateRideRecord);
 
-  const record: RideRecord | undefined = useMemo(
-    () => getRideRecordById(rideId),
-    [getRideRecordById, rideId]
-  );
+  const [showEquipmentPicker, setShowEquipmentPicker] = useState(false);
+  const [record, setRecord] = useState<RideRecord | undefined>(() => getRideRecordById(rideId));
+  const [hasAddedMileage, setHasAddedMileage] = useState(!!record?.equipmentId);
+
+  React.useEffect(() => {
+    const r = getRideRecordById(rideId);
+    setRecord(r);
+    if (r?.equipmentId) {
+      setHasAddedMileage(true);
+    }
+  }, [getRideRecordById, rideId]);
 
   if (!record) {
     return (
@@ -68,24 +78,52 @@ const RideCompletePage: React.FC = () => {
 
   const handlePublish = () => {
     Taro.navigateTo({
-      url: '/pages/feed-publish/index'
+      url: `/pages/feed-publish/index?rideId=${record.id}`
     });
   };
 
   const handleShare = () => {
     const routeText = record.routeName ? `「${record.routeName}」路线` : '';
-    const content = `今天骑行${routeText}骑行了${formatDistance(record.distance)}公里，均速${formatSpeed(record.avgSpeed)}km/h，消耗了${formatCalories(record.calories)}大卡！🚴‍♂️`;
+    const pbText = record.isNewPB ? '🏆 刷新了个人最佳！' : '';
+    const content = `今天骑行${routeText}骑行了${formatDistance(record.distance)}公里，均速${formatSpeed(record.avgSpeed)}km/h，消耗了${formatCalories(record.calories)}大卡！${pbText} 🚴‍♂️`.trim();
     addFeed({
       content,
       images: [],
       routeId: record.routeId,
       routeName: record.routeName,
+      rideId: record.id,
       distance: record.distance
     });
     Taro.showToast({ title: '已分享到动态', icon: 'success' });
     setTimeout(() => {
       Taro.switchTab({ url: '/pages/feed/index' });
     }, 600);
+  };
+
+  const handleSelectEquipment = (eq: Equipment) => {
+    if (hasAddedMileage) {
+      Taro.showToast({ title: '已累计过里程', icon: 'none' });
+      return;
+    }
+    Taro.showModal({
+      title: '累计里程',
+      content: `确定将本次 ${formatDistance(record.distance)}km 累计到「${eq.name}」吗？\n\n这会更新轮胎、刹车、链条等所有部件的里程。`,
+      confirmText: '确定累计',
+      cancelText: '取消',
+      success: (res) => {
+        if (res.confirm) {
+          addEquipmentMileage(eq.id, record.distance);
+          updateRideRecord(record.id, {
+            equipmentId: eq.id,
+            equipmentName: eq.name
+          });
+          setHasAddedMileage(true);
+          setRecord(prev => prev ? { ...prev, equipmentId: eq.id, equipmentName: eq.name } : prev);
+          setShowEquipmentPicker(false);
+          Taro.showToast({ title: '已累计到' + eq.name, icon: 'success' });
+        }
+      }
+    });
   };
 
   return (
@@ -191,6 +229,12 @@ const RideCompletePage: React.FC = () => {
               <Text className={styles.infoValue}>🚴 {record.routeName}</Text>
             </View>
           )}
+          {record.equipmentName && (
+            <View className={styles.infoRow}>
+              <Text className={styles.infoLabel}>使用车辆</Text>
+              <Text className={styles.infoValue}>🚲 {record.equipmentName} ✅</Text>
+            </View>
+          )}
         </View>
 
         {newPBs.length > 0 && (
@@ -206,9 +250,24 @@ const RideCompletePage: React.FC = () => {
             </View>
           </View>
         )}
+</View>
       </View>
 
       <View className={styles.actionSection}>
+        {!hasAddedMileage && (
+          <View style={{ marginBottom: 24 }}>
+            <Button
+              className={styles.secondaryBtn}
+              style={{ width: '100%', height: 88, marginBottom: 12 }}
+              onClick={() => setShowEquipmentPicker(true)}
+            >
+              🚲 选择车辆累计里程
+            </Button>
+            <Text style={{ fontSize: 24, color: '#6B7280', textAlign: 'center', display: 'block' }}>
+              累计后将更新车辆所有部件的保养状态
+            </Text>
+          </View>
+        )}
         <View className={styles.actionRow}>
           <Button className={styles.primaryBtn} onClick={handlePublish}>
             ✏️ 分享心得
@@ -227,6 +286,60 @@ const RideCompletePage: React.FC = () => {
           </Button>
         </View>
       </View>
+
+      {showEquipmentPicker && (
+        <View style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(0,0,0,0.5)', zIndex: 100,
+          display: 'flex', alignItems: 'flex-end', justifyContent: 'center'
+        }}
+          onClick={() => setShowEquipmentPicker(false)}
+        >
+          <View style={{
+            background: 'white', width: '100%', maxHeight: '60%',
+            borderTopLeftRadius: 32, borderTopRightRadius: 32,
+            padding: 32
+          }}
+            onClick={(e) => e.stopPropagation && e.stopPropagation()}
+          >
+            <View style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+              <Text style={{ fontSize: 34, fontWeight: 600 }}>选择车辆</Text>
+              <Text
+                style={{ fontSize: 28, color: '#22C55E' }}
+                onClick={() => setShowEquipmentPicker(false)}
+              >
+                取消
+              </Text>
+            </View>
+            <ScrollView scrollY style={{ maxHeight: 500 }}>
+              {equipments.map(eq => (
+                <View
+                  key={eq.id}
+                  onClick={() => handleSelectEquipment(eq)}
+                  style={{
+                    display: 'flex', alignItems: 'center',
+                    padding: 24, borderRadius: 16,
+                    marginBottom: 12, background: '#F9FAFB'
+                  }}
+                >
+                  <Image
+                    src={eq.image}
+                    style={{ width: 80, height: 80, borderRadius: 12, marginRight: 20 }}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 30, fontWeight: 600, marginBottom: 4 }}>
+                      {eq.name}
+                    </Text>
+                    <Text style={{ fontSize: 24, color: '#6B7280' }}>
+                      {eq.brand} {eq.model} · 已骑行 {eq.totalKm} km
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      )}
     </ScrollView>
   );
 };

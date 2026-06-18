@@ -1,0 +1,309 @@
+@use '@/styles/variables.scss' as *;
+
+.listPage {
+  min-height: 100vh;
+  background: $color-bg-page;
+  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+}
+
+.filterBar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: $color-bg-page;
+  padding: $spacing-md $page-padding;
+  border-bottom: 1rpx solid $color-border-light;
+  display: flex;
+  gap: $spacing-sm;
+  flex-wrap: wrap;
+}
+
+.filterChip {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  padding: $spacing-sm $spacing-md;
+  background: $color-bg-card;
+  border: 2rpx solid $color-border-light;
+  border-radius: $radius-pill;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  transition: all $transition-base;
+
+  &.active {
+    background: rgba(34, 197, 94, 0.1);
+    border-color: $color-primary;
+    color: $color-primary-dark;
+  }
+}
+
+.statsSummary {
+  padding: $spacing-md $page-padding $spacing-sm;
+  display: flex;
+  gap: $spacing-md;
+}
+
+.statsItem {
+  flex: 1;
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-md;
+  text-align: center;
+  box-shadow: $shadow-card;
+}
+
+.statsItemValue {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  line-height: 1.2;
+}
+
+.statsItemLabel {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  margin-top: 4rpx;
+}
+
+.rideList {
+  padding: $spacing-sm $page-padding $spacing-lg;
+}
+
+.rideItem {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-md;
+  transition: all $transition-base;
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.rideItemHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: $spacing-md;
+}
+
+.rideItemDateGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.rideItemDate {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.rideItemTags {
+  display: flex;
+  gap: $spacing-xs;
+  flex-wrap: wrap;
+  margin-top: $spacing-xs;
+}
+
+.rideItemTag {
+  display: inline-block;
+  padding: 4rpx 12rpx;
+  border-radius: $radius-pill;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+
+  &.route {
+    background: rgba(34, 197, 94, 0.1);
+    color: $color-primary-dark;
+  }
+
+  &.equipment {
+    background: rgba(59, 130, 246, 0.1);
+    color: #1D4ED8;
+  }
+
+  &.pb {
+    background: rgba(245, 158, 11, 0.15);
+    color: #B45309;
+  }
+}
+
+.rideItemDistance {
+  display: flex;
+  align-items: baseline;
+}
+
+.rideItemDistanceValue {
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  line-height: 1.1;
+}
+
+.rideItemDistanceUnit {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin-left: 4rpx;
+}
+
+.rideItemStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $spacing-sm;
+  padding-top: $spacing-md;
+  border-top: 1rpx solid $color-border-light;
+}
+
+.rideItemStat {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.rideItemStatLabel {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.rideItemStatValue {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.filterModalBackdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.filterModal {
+  background: $color-bg-card;
+  width: 100%;
+  max-height: 80vh;
+  border-top-left-radius: $radius-xl;
+  border-top-right-radius: $radius-xl;
+  padding: $spacing-lg $page-padding calc(40rpx + env(safe-area-inset-bottom));
+}
+
+.filterModalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-lg;
+}
+
+.filterModalTitle {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+}
+
+.filterModalClose {
+  font-size: $font-size-base;
+  color: $color-primary;
+  font-weight: $font-weight-medium;
+}
+
+.filterSection {
+  margin-bottom: $spacing-xl;
+}
+
+.filterSectionTitle {
+  font-size: $font-size-base;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+}
+
+.filterOptionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $spacing-sm;
+}
+
+.filterOption {
+  padding: $spacing-md;
+  border: 2rpx solid $color-border-light;
+  border-radius: $radius-lg;
+  text-align: center;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  transition: all $transition-base;
+
+  &.active {
+    background: rgba(34, 197, 94, 0.1);
+    border-color: $color-primary;
+    color: $color-primary-dark;
+    font-weight: $font-weight-semibold;
+  }
+}
+
+.filterInputRow {
+  display: flex;
+  gap: $spacing-md;
+  align-items: center;
+}
+
+.filterInput {
+  flex: 1;
+  height: 80rpx;
+  padding: 0 $spacing-md;
+  border: 2rpx solid $color-border-light;
+  border-radius: $radius-lg;
+  font-size: $font-size-base;
+  text-align: center;
+}
+
+.filterDivider {
+  font-size: $font-size-base;
+  color: $color-text-tertiary;
+}
+
+.filterApplyBtn {
+  @include button-primary;
+  width: 100%;
+  height: 96rpx;
+  font-size: $font-size-base;
+  font-weight: $font-weight-semibold;
+}
+
+.emptyState {
+  padding: 120rpx $page-padding;
+  text-align: center;
+}
+
+.emptyIcon {
+  font-size: 100rpx;
+  display: block;
+  margin-bottom: $spacing-md;
+}
+
+.emptyTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-sm;
+}
+
+.emptyDesc {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: 1.6;
+}
+
+.emptyActionBtn {
+  @include button-primary;
+  margin-top: $spacing-xl;
+  padding: $spacing-sm $spacing-xl;
+  display: inline-block;
+}

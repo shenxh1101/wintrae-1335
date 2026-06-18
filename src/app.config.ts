@@ -10,7 +10,8 @@ export default defineAppConfig({
     'pages/feed-publish/index',
     'pages/feed-comment/index',
     'pages/ride-complete/index',
-    'pages/ride-detail/index'
+    'pages/ride-detail/index',
+    'pages/ride-list/index'
   ],
   window: {
     backgroundTextStyle: 'light',

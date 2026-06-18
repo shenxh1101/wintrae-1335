@@ -1,18 +1,43 @@
 import React, { useState } from 'react';
 import { View, Text, Button, Textarea, ScrollView } from '@tarojs/components';
-import Taro from '@tarojs/taro';
+import Taro, { useRouter } from '@tarojs/taro';
 import classnames from 'classnames';
 import styles from './index.module.scss';
 import { useAppStore } from '@/store/appStore';
-import type { Route } from '@/types';
+import type { Route, RideRecord } from '@/types';
 
 const FeedPublishPage: React.FC = () => {
+  const router = useRouter();
+  const rideId = router.params.rideId as string | undefined;
+  const routeId = router.params.routeId as string | undefined;
+
   const [content, setContent] = useState('');
   const [selectedRoute, setSelectedRoute] = useState<Route | null>(null);
   const [showRoutePicker, setShowRoutePicker] = useState(false);
 
   const routes = useAppStore(state => state.routes);
   const addFeed = useAppStore(state => state.addFeed);
+  const getRideRecordById = useAppStore(state => state.getRideRecordById);
+
+  const rideRecord: RideRecord | undefined = rideId ? getRideRecordById(rideId) : undefined;
+
+  React.useEffect(() => {
+    if (rideRecord && rideRecord.routeId) {
+      const r = routes.find(rt => rt.id === rideRecord.routeId);
+      if (r) setSelectedRoute(r);
+    } else if (routeId) {
+      const r = routes.find(rt => rt.id === routeId);
+      if (r) setSelectedRoute(r);
+    }
+  }, [rideRecord, routeId, routes]);
+
+  React.useEffect(() => {
+    if (rideRecord && !content) {
+      const routeText = rideRecord.routeName ? `「${rideRecord.routeName}」路线` : '';
+      const pbText = rideRecord.isNewPB ? '🏆 刷新了个人最佳！' : '';
+      setContent(`今天骑行${routeText}骑行了${rideRecord.distance.toFixed(1)}公里，均速${rideRecord.avgSpeed.toFixed(1)}km/h，消耗了${Math.floor(rideRecord.calories)}大卡！${pbText}`.trim());
+    }
+  }, [rideRecord, content]);
 
   const MAX_CONTENT = 500;
 
@@ -29,9 +54,10 @@ const FeedPublishPage: React.FC = () => {
     addFeed({
       content: content.trim(),
       images: [],
-      routeId: selectedRoute?.id,
-      routeName: selectedRoute?.name,
-      distance: selectedRoute?.distance
+      routeId: selectedRoute?.id || rideRecord?.routeId,
+      routeName: selectedRoute?.name || rideRecord?.routeName,
+      rideId: rideId || rideRecord?.id,
+      distance: rideRecord?.distance || selectedRoute?.distance
     });
 
     Taro.vibrateShort({ type: 'medium' });

@@ -8,17 +8,20 @@ interface RideStore {
   currentRide: RideRecord | null;
   currentRouteId: string | null;
   currentRouteName: string | null;
+  currentEquipmentId: string | null;
+  currentEquipmentName: string | null;
   elapsedSeconds: number;
   currentDistance: number;
   currentSpeed: number;
   currentElevation: number;
   currentCalories: number;
-  startRide: (routeId?: string, routeName?: string) => void;
+  startRide: (routeId?: string, routeName?: string, equipmentId?: string, equipmentName?: string) => void;
   pauseRide: () => void;
   resumeRide: () => void;
   endRide: () => RideRecord | null;
   updateStats: () => void;
   resetRide: () => void;
+  setCurrentEquipment: (equipmentId?: string, equipmentName?: string) => void;
 }
 
 let timerInterval: ReturnType<typeof setInterval> | null = null;
@@ -28,18 +31,22 @@ export const useRideStore = create<RideStore>((set, get) => ({
   currentRide: null,
   currentRouteId: null,
   currentRouteName: null,
+  currentEquipmentId: null,
+  currentEquipmentName: null,
   elapsedSeconds: 0,
   currentDistance: 0,
   currentSpeed: 0,
   currentElevation: 0,
   currentCalories: 0,
 
-  startRide: (routeId?: string, routeName?: string) => {
-    console.log('[RideStore] startRide called, route:', routeId, routeName);
+  startRide: (routeId?: string, routeName?: string, equipmentId?: string, equipmentName?: string) => {
+    console.log('[RideStore] startRide called, route:', routeId, 'equipment:', equipmentId);
     const startRecord: RideRecord = {
       id: `ride_${Date.now()}`,
       routeId,
       routeName,
+      equipmentId,
+      equipmentName,
       distance: 0,
       duration: 0,
       avgSpeed: 0,
@@ -54,6 +61,8 @@ export const useRideStore = create<RideStore>((set, get) => ({
       currentRide: startRecord,
       currentRouteId: routeId || null,
       currentRouteName: routeName || null,
+      currentEquipmentId: equipmentId || null,
+      currentEquipmentName: equipmentName || null,
       elapsedSeconds: 0,
       currentDistance: 0,
       currentSpeed: 0,
@@ -91,14 +100,17 @@ export const useRideStore = create<RideStore>((set, get) => ({
       timerInterval = null;
     }
     const state = get();
+    const distance = state.currentDistance;
     const completedRecord: RideRecord | null = state.currentRide
       ? {
           ...state.currentRide,
           routeId: state.currentRouteId || state.currentRide.routeId,
           routeName: state.currentRouteName || state.currentRide.routeName,
-          distance: state.currentDistance,
+          equipmentId: state.currentEquipmentId || state.currentRide.equipmentId,
+          equipmentName: state.currentEquipmentName || state.currentRide.equipmentName,
+          distance,
           duration: state.elapsedSeconds,
-          avgSpeed: state.elapsedSeconds > 0 ? (state.currentDistance / (state.elapsedSeconds / 3600)) : 0,
+          avgSpeed: state.elapsedSeconds > 0 ? (distance / (state.elapsedSeconds / 3600)) : 0,
           maxSpeed: state.currentSpeed,
           elevation: state.currentElevation,
           calories: state.currentCalories,
@@ -106,11 +118,16 @@ export const useRideStore = create<RideStore>((set, get) => ({
           endedAt: new Date().toISOString()
         }
       : null;
+    if (completedRecord && state.currentEquipmentId) {
+      useAppStore.getState().addEquipmentMileage(state.currentEquipmentId, distance);
+    }
     set({
       status: 'idle',
       currentRide: null,
       currentRouteId: null,
       currentRouteName: null,
+      currentEquipmentId: null,
+      currentEquipmentName: null,
       elapsedSeconds: 0,
       currentDistance: 0,
       currentSpeed: 0,
@@ -126,6 +143,14 @@ export const useRideStore = create<RideStore>((set, get) => ({
       }, 300);
     }
     return completedRecord;
+  },
+
+  setCurrentEquipment: (equipmentId?: string, equipmentName?: string) => {
+    console.log('[RideStore] setCurrentEquipment:', equipmentId, equipmentName);
+    set({
+      currentEquipmentId: equipmentId || null,
+      currentEquipmentName: equipmentName || null
+    });
   },
 
   updateStats: () => {
@@ -165,6 +190,8 @@ export const useRideStore = create<RideStore>((set, get) => ({
       currentRide: null,
       currentRouteId: null,
       currentRouteName: null,
+      currentEquipmentId: null,
+      currentEquipmentName: null,
       elapsedSeconds: 0,
       currentDistance: 0,
       currentSpeed: 0,
