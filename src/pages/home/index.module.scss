@@ -249,3 +249,115 @@
   font-size: 80rpx;
   opacity: 0.3;
 }
+
+.historySection {
+  padding: 0 $page-padding;
+  margin-bottom: $spacing-lg;
+}
+
+.historyHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-md;
+}
+
+.historyTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  display: flex;
+  align-items: center;
+}
+
+.historyTitleEmoji {
+  margin-right: $spacing-sm;
+}
+
+.historyMoreBtn {
+  font-size: $font-size-sm;
+  color: $color-primary;
+  font-weight: $font-weight-medium;
+}
+
+.historyEmpty {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-xl $spacing-lg;
+  text-align: center;
+  box-shadow: $shadow-card;
+}
+
+.historyEmptyIcon {
+  font-size: 64rpx;
+  display: block;
+  margin-bottom: $spacing-sm;
+}
+
+.historyEmptyText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: 1.6;
+}
+
+.historyItem {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-md $spacing-lg;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-sm;
+  transition: all $transition-base;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.historyItemHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-xs;
+}
+
+.historyItemDate {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.historyItemDistance {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.historyItemDistanceUnit {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin-left: 4rpx;
+}
+
+.historyItemStats {
+  display: flex;
+  gap: $spacing-lg;
+  align-items: center;
+}
+
+.historyItemStat {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.historyItemRouteTag {
+  display: inline-block;
+  padding: 4rpx 12rpx;
+  background: rgba(34, 197, 94, 0.1);
+  color: $color-primary-dark;
+  border-radius: $radius-pill;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+}

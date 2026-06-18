@@ -2,13 +2,15 @@ import React, { useState, useMemo } from 'react';
 import { View, Text, Image, Button, Input, Textarea, ScrollView } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
 import classnames from 'classnames';
+import dayjs from 'dayjs';
 import styles from './index.module.scss';
 import { useAppStore } from '@/store/appStore';
 import { useRideStore } from '@/store/rideStore';
 import {
-  formatDurationShort, getDifficultyLabel, getDifficultyColor
+  formatDurationShort, formatDistance, formatSpeed, formatCalories,
+  getDifficultyLabel, getDifficultyColor, formatDate
 } from '@/utils/format';
-import type { RoutePoint } from '@/types';
+import type { RoutePoint, RideRecord } from '@/types';
 
 const typeOptions: { key: 'supply' | 'danger' | 'scenic'; label: string; icon: string }[] = [
   { key: 'supply', label: '补给点', icon: '💧' },
@@ -24,6 +26,7 @@ const RouteDetailPage: React.FC = () => {
   const toggleRouteFavorite = useAppStore(state => state.toggleRouteFavorite);
   const addRoutePoint = useAppStore(state => state.addRoutePoint);
   const incrementRouteUseCount = useAppStore(state => state.incrementRouteUseCount);
+  const getRideRecordsByRoute = useAppStore(state => state.getRideRecordsByRoute);
 
   const startRide = useRideStore(state => state.startRide);
   const rideStatus = useRideStore(state => state.status);
@@ -36,6 +39,14 @@ const RouteDetailPage: React.FC = () => {
   });
 
   const route = useMemo(() => routes.find(r => r.id === routeId), [routes, routeId]);
+  const rideHistory = useMemo(
+    () => getRideRecordsByRoute(routeId).slice(0, 5),
+    [getRideRecordsByRoute, routeId]
+  );
+
+  const goRideDetail = (id: string) => {
+    Taro.navigateTo({ url: `/pages/ride-detail/index?id=${id}` });
+  };
 
   const handleBack = () => {
     Taro.navigateBack();
@@ -62,7 +73,7 @@ const RouteDetailPage: React.FC = () => {
       success: (res) => {
         if (res.confirm) {
           incrementRouteUseCount(route.id);
-          startRide();
+          startRide(route.id, route.name);
           Taro.switchTab({ url: '/pages/home/index' });
         }
       }
@@ -176,7 +187,41 @@ const RouteDetailPage: React.FC = () => {
         </View>
 
         <View className={styles.sectionHeader}>
-          <Text className={styles.sectionTitle}>📍 路线标记点</Text>
+          <Text className={styles.sectionTitle}>� 最近骑行记录</Text>
+        </View>
+        {rideHistory.length === 0 ? (
+          <View className={styles.emptyState}>
+            <Text className={styles.emptyIcon}>📋</Text>
+            <Text className={styles.emptyText}>还没有骑过这条路线</Text>
+          </View>
+        ) : (
+          <View className={styles.historySection}>
+            {rideHistory.map((ride: RideRecord) => (
+              <View
+                key={ride.id}
+                className={styles.historyItem}
+                onClick={() => goRideDetail(ride.id)}
+              >
+                <View className={styles.historyItemHeader}>
+                  <Text className={styles.historyItemDate}>
+                    {formatDate(ride.startedAt)} · {dayjs(ride.startedAt).format('HH:mm')}
+                  </Text>
+                  <Text className={styles.historyItemDistance}>
+                    {formatDistance(ride.distance)} km
+                  </Text>
+                </View>
+                <View className={styles.historyItemStats}>
+                  <Text className={styles.historyItemStat}>⏱️ {formatDurationShort(ride.duration)}</Text>
+                  <Text className={styles.historyItemStat}>⚡ {formatSpeed(ride.avgSpeed)}km/h</Text>
+                  <Text className={styles.historyItemStat}>🔥 {formatCalories(ride.calories)}kcal</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
+
+        <View className={styles.sectionHeader}>
+          <Text className={styles.sectionTitle}>�📍 路线标记点</Text>
           <Button className={styles.addBtn} onClick={handleAddPoint}>
             <Text>+ 添加</Text>
           </Button>

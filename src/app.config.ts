@@ -8,7 +8,9 @@ export default defineAppConfig({
     'pages/route-detail/index',
     'pages/equipment-edit/index',
     'pages/feed-publish/index',
-    'pages/feed-comment/index'
+    'pages/feed-comment/index',
+    'pages/ride-complete/index',
+    'pages/ride-detail/index'
   ],
   window: {
     backgroundTextStyle: 'light',

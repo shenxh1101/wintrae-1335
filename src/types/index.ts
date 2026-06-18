@@ -27,6 +27,7 @@ export interface Route {
 export interface RideRecord {
   id: string;
   routeId?: string;
+  routeName?: string;
   distance: number;
   duration: number;
   avgSpeed: number;

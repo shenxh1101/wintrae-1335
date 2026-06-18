@@ -1,0 +1,185 @@
+@use '@/styles/variables.scss' as *;
+
+.detailPage {
+  min-height: 100vh;
+  background: $color-bg-page;
+  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+}
+
+.pageHeader {
+  background: linear-gradient(180deg, $color-primary 0%, $color-primary-light 100%);
+  padding: $spacing-xl $page-padding $spacing-lg;
+  color: white;
+}
+
+.dateText {
+  font-size: $font-size-base;
+  opacity: 0.9;
+  margin-bottom: $spacing-xs;
+}
+
+.distanceRow {
+  display: flex;
+  align-items: baseline;
+}
+
+.distanceValue {
+  font-size: 100rpx;
+  font-weight: $font-weight-bold;
+  line-height: 1.1;
+}
+
+.distanceUnit {
+  font-size: $font-size-xl;
+  opacity: 0.9;
+  margin-left: $spacing-sm;
+}
+
+.routeTag {
+  display: inline-block;
+  margin-top: $spacing-md;
+  padding: $spacing-xs $spacing-md;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: $radius-pill;
+  font-size: $font-size-sm;
+}
+
+.statsSection {
+  padding: 0 $page-padding;
+  margin-top: -20rpx;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $spacing-md;
+  margin-bottom: $spacing-lg;
+}
+
+.statCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+}
+
+.statHeader {
+  display: flex;
+  align-items: center;
+  margin-bottom: $spacing-sm;
+}
+
+.statEmoji {
+  font-size: $font-size-xl;
+  margin-right: $spacing-sm;
+}
+
+.statLabel {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.statValue {
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  line-height: 1.2;
+}
+
+.statUnit {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  font-weight: $font-weight-regular;
+  margin-left: 4rpx;
+}
+
+.sectionWrap {
+  padding: 0 $page-padding;
+  margin-bottom: $spacing-lg;
+}
+
+.infoCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+}
+
+.sectionTitle {
+  font-size: $font-size-base;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+  display: flex;
+  align-items: center;
+}
+
+.sectionEmoji {
+  margin-right: $spacing-sm;
+}
+
+.infoRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $spacing-sm 0;
+  border-bottom: 1rpx solid $color-border-light;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.infoLabel {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.infoValue {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+}
+
+.actionRow {
+  padding: 0 $page-padding;
+  display: flex;
+  gap: $spacing-md;
+}
+
+.primaryBtn {
+  @include button-primary;
+  flex: 1;
+  height: 88rpx;
+  font-size: $font-size-base;
+}
+
+.secondaryBtn {
+  @include button-secondary;
+  flex: 1;
+  height: 88rpx;
+  font-size: $font-size-base;
+}
+
+.emptyState {
+  padding: 120rpx $spacing-xl;
+  text-align: center;
+}
+
+.emptyIcon {
+  font-size: 80rpx;
+  display: block;
+  margin-bottom: $spacing-md;
+}
+
+.emptyText {
+  font-size: $font-size-base;
+  color: $color-text-secondary;
+  line-height: 1.6;
+}
+
+.backBtn {
+  @include button-secondary;
+  margin-top: $spacing-lg;
+  padding: $spacing-sm $spacing-xl;
+}

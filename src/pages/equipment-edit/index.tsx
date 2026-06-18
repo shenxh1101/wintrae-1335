@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { View, Text, Image, Button, Input, ScrollView } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
 import classnames from 'classnames';
+import dayjs from 'dayjs';
 import styles from './index.module.scss';
 import { useAppStore, calcPartStatus } from '@/store/appStore';
 import { formatDateFull, calculateDaysUntil, addMonths } from '@/utils/format';
@@ -11,6 +12,23 @@ interface EditingPart {
   name: string;
   lastReplacedAt: string;
   currentKm: string;
+}
+
+interface MaintenanceTodo {
+  part: EquipmentPart;
+  status: 'danger' | 'warning';
+  days: number;
+  kmLeft: number;
+  percent: number;
+  nextDate: string;
+}
+
+interface CalendarEntry {
+  part: EquipmentPart;
+  status: 'danger' | 'warning' | 'good';
+  days: number;
+  nextDate: string;
+  nextDateObj: dayjs.Dayjs;
 }
 
 const EquipmentEditPage: React.FC = () => {
@@ -119,6 +137,65 @@ const EquipmentEditPage: React.FC = () => {
     if (s.status === 'warning') return '即将保养';
     return '状态良好';
   };
+
+  const partEmojiMap: Record<string, string> = {
+    '前轮轮胎': '🛞',
+    '后轮轮胎': '🛞',
+    '前刹车片': '🛑',
+    '后刹车片': '🛑',
+    '链条': '🔗',
+    '牙盘': '⚙️',
+    '飞轮': '⚙️',
+    '轮组轴承': '🔩'
+  };
+
+  const getPartEmoji = (name: string): string => {
+    for (const key in partEmojiMap) {
+      if (name.includes(key)) return partEmojiMap[key];
+    }
+    return '🔧';
+  };
+
+  const todos: MaintenanceTodo[] = useMemo(() => {
+    const list: MaintenanceTodo[] = [];
+    equipment.parts.forEach(part => {
+      const s = calcPartStatus(part);
+      if (s.status !== 'good') {
+        const nextDate = addMonths(part.lastReplacedAt, part.lifespanMonths);
+        list.push({
+          part,
+          status: s.status as 'danger' | 'warning',
+          days: s.days,
+          kmLeft: Math.max(0, part.lifespanKm - part.currentKm),
+          percent: s.percent,
+          nextDate
+        });
+      }
+    });
+    list.sort((a, b) => {
+      if (a.status === 'danger' && b.status !== 'danger') return -1;
+      if (b.status === 'danger' && a.status !== 'danger') return 1;
+      return a.days - b.days;
+    });
+    return list;
+  }, [equipment]);
+
+  const calendar: CalendarEntry[] = useMemo(() => {
+    const list: CalendarEntry[] = [];
+    equipment.parts.forEach(part => {
+      const s = calcPartStatus(part);
+      const nextDate = addMonths(part.lastReplacedAt, part.lifespanMonths);
+      list.push({
+        part,
+        status: s.status as 'danger' | 'warning' | 'good',
+        days: s.days,
+        nextDate,
+        nextDateObj: dayjs(nextDate)
+      });
+    });
+    list.sort((a, b) => a.nextDateObj.valueOf() - b.nextDateObj.valueOf());
+    return list;
+  }, [equipment]);
 
   return (
     <View className={styles.editPage}>
@@ -241,6 +318,125 @@ const EquipmentEditPage: React.FC = () => {
                 </View>
               );
             })}
+          </View>
+        </View>
+
+        <View className={styles.todoSection}>
+          <View className={styles.todoHeader}>
+            <View className={styles.todoTitle}>
+              <Text className={styles.todoTitleEmoji}>📋</Text>
+              保养待办
+            </View>
+            {todos.length > 0 && (
+              <Text className={styles.todoCount}>{todos.length}</Text>
+            )}
+          </View>
+
+          {todos.length === 0 ? (
+            <View className={styles.todoEmpty}>
+              <Text className={styles.todoEmptyIcon}>✅</Text>
+              <Text className={styles.todoEmptyText}>
+                暂无保养待办{'\n'}
+                所有部件状态良好！
+              </Text>
+            </View>
+          ) : (
+            todos.map(todo => (
+              <View
+                key={todo.part.name}
+                className={classnames(styles.todoItem, styles[todo.status])}
+              >
+                <View className={styles.todoItemHeader}>
+                  <View className={styles.todoItemPart}>
+                    <Text className={styles.todoItemEmoji}>
+                      {getPartEmoji(todo.part.name)}
+                    </Text>
+                    <Text className={styles.todoItemName}>{todo.part.name}</Text>
+                  </View>
+                  <Text className={classnames(styles.todoItemBadge, styles[todo.status])}>
+                    {todo.status === 'danger' ? '⚠️ 紧急' : '⏰ 提醒'}
+                  </Text>
+                </View>
+
+                <View className={styles.todoItemInfo}>
+                  <View className={styles.todoInfoItem}>
+                    <Text className={styles.todoInfoLabel}>预计保养时间</Text>
+                    <Text className={classnames(styles.todoInfoValue, styles[todo.status])}>
+                      {todo.days <= 0 ? '已超时' : `${todo.days}天后`}
+                    </Text>
+                  </View>
+                  <View className={styles.todoInfoItem}>
+                    <Text className={styles.todoInfoLabel}>剩余寿命</Text>
+                    <Text className={classnames(styles.todoInfoValue, styles[todo.status])}>
+                      {todo.kmLeft <= 0 ? '已超限' : `${todo.kmLeft}km`}
+                    </Text>
+                  </View>
+                  <View className={styles.todoInfoItem}>
+                    <Text className={styles.todoInfoLabel}>下次更换日</Text>
+                    <Text className={styles.todoInfoValue}>
+                      {formatDateFull(todo.nextDate).slice(5)}
+                    </Text>
+                  </View>
+                  <View className={styles.todoInfoItem}>
+                    <Text className={styles.todoInfoLabel}>损耗进度</Text>
+                    <Text className={styles.todoInfoValue}>
+                      {todo.percent.toFixed(0)}%
+                    </Text>
+                  </View>
+                </View>
+
+                <View className={styles.todoItemAction}>
+                  <Button
+                    className={classnames(styles.todoActionBtn, styles.secondary)}
+                    onClick={() => handleEditPart(todo.part)}
+                  >
+                    ✏️ 编辑
+                  </Button>
+                  <Button
+                    className={classnames(styles.todoActionBtn, styles.primary)}
+                    onClick={() => handleReplaceNow(todo.part.name)}
+                  >
+                    🔄 记录已更换
+                  </Button>
+                </View>
+              </View>
+            ))
+          )}
+        </View>
+
+        <View className={styles.calendarSection}>
+          <Text className={styles.calendarTitle}>
+            <Text className={styles.calendarTitleEmoji}>📅</Text>
+            保养日历
+          </Text>
+          <View className={styles.calendarCard}>
+            {calendar.map(entry => (
+              <View key={entry.part.name} className={styles.calendarItem}>
+                <View className={classnames(styles.calendarDateBox, styles[entry.status])}>
+                  <Text className={styles.calendarMonth}>
+                    {entry.nextDateObj.month() + 1}月
+                  </Text>
+                  <Text className={classnames(styles.calendarDay, styles[entry.status])}>
+                    {entry.nextDateObj.date()}
+                  </Text>
+                </View>
+                <View className={styles.calendarInfo}>
+                  <Text className={styles.calendarPartName}>
+                    {getPartEmoji(entry.part.name)} {entry.part.name}
+                  </Text>
+                  <Text className={classnames(styles.calendarHint, entry.status !== 'good' && styles[entry.status])}>
+                    {entry.days <= 0
+                      ? `已超出 ${Math.abs(entry.days)} 天，建议立即更换`
+                      : entry.days <= 7
+                        ? `仅剩 ${entry.days} 天，需尽快处理`
+                        : entry.days <= 30
+                          ? `${entry.days} 天后需要保养`
+                          : `${entry.days} 天后需要保养`
+                    }
+                  </Text>
+                </View>
+              </View>
+            ))}
           </View>
         </View>
       </ScrollView>

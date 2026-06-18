@@ -2,11 +2,15 @@ import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, Button } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import classnames from 'classnames';
+import dayjs from 'dayjs';
 import styles from './index.module.scss';
 import TrendChart from '@/components/TrendChart';
 import ProgressRing from '@/components/ProgressRing';
 import { useAppStore } from '@/store/appStore';
-import { formatCalories, formatDurationShort } from '@/utils/format';
+import {
+  formatCalories, formatDurationShort, formatDistance, formatSpeed, formatDate
+} from '@/utils/format';
+import type { RideRecord } from '@/types';
 
 type Period = 'week' | 'month';
 
@@ -48,6 +52,18 @@ const StatsPage: React.FC = () => {
       avgDuration: completedRecords.length > 0 ? Math.round(totalDuration / 60 / completedRecords.length) : 0
     };
   }, [rideRecords]);
+
+  const periodRides = useMemo(() => {
+    const days = period === 'week' ? 7 : 30;
+    const cutoff = dayjs().subtract(days - 1, 'day').startOf('day');
+    return rideRecords
+      .filter(r => r.status === 'completed' && dayjs(r.startedAt).isAfter(cutoff))
+      .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime());
+  }, [rideRecords, period]);
+
+  const goRideDetail = (id: string) => {
+    Taro.navigateTo({ url: `/pages/ride-detail/index?id=${id}` });
+  };
 
   const goalColors = ['#22C55E', '#3B82F6', '#8B5CF6', '#F59E0B'];
 
@@ -192,6 +208,66 @@ const StatsPage: React.FC = () => {
               <Text className={styles.totalLabel}>均时 (min)</Text>
             </View>
           </View>
+        </View>
+
+        <View className={styles.ridesSection}>
+          <Text className={styles.sectionTitle}>🚴 {period === 'week' ? '本周' : '本月'}骑行记录</Text>
+          {periodRides.length === 0 ? (
+            <View className={styles.rideListEmpty}>
+              <Text className={styles.rideListEmptyIcon}>🚲</Text>
+              <Text className={styles.rideListEmptyText}>
+                {period === 'week' ? '本周还没有骑行记录' : '本月还没有骑行记录'}
+                {'\n'}去首页开始你的第一次骑行吧！
+              </Text>
+            </View>
+          ) : (
+            periodRides.map((ride: RideRecord) => (
+              <View
+                key={ride.id}
+                className={styles.rideItem}
+                onClick={() => goRideDetail(ride.id)}
+              >
+                <View className={styles.rideItemHeader}>
+                  <View>
+                    <Text className={styles.rideItemDate}>
+                      {formatDate(ride.startedAt)} · {dayjs(ride.startedAt).format('HH:mm')}
+                    </Text>
+                    {ride.routeName && (
+                      <Text className={styles.rideItemRouteTag}>
+                        🚴 {ride.routeName}
+                      </Text>
+                    )}
+                  </View>
+                  <View className={styles.rideItemDistance}>
+                    <Text className={styles.rideItemDistanceValue}>
+                      {formatDistance(ride.distance)}
+                    </Text>
+                    <Text className={styles.rideItemDistanceUnit}>km</Text>
+                  </View>
+                </View>
+                <View className={styles.rideItemStats}>
+                  <View className={styles.rideItemStat}>
+                    <Text className={styles.rideItemStatLabel}>时长</Text>
+                    <Text className={styles.rideItemStatValue}>
+                      {formatDurationShort(ride.duration)}
+                    </Text>
+                  </View>
+                  <View className={styles.rideItemStat}>
+                    <Text className={styles.rideItemStatLabel}>均速</Text>
+                    <Text className={styles.rideItemStatValue}>
+                      {formatSpeed(ride.avgSpeed)}km/h
+                    </Text>
+                  </View>
+                  <View className={styles.rideItemStat}>
+                    <Text className={styles.rideItemStatLabel}>热量</Text>
+                    <Text className={styles.rideItemStatValue}>
+                      {formatCalories(ride.calories)}kcal
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            ))
+          )}
         </View>
       </ScrollView>
     </View>

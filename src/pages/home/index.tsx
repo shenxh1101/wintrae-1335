@@ -8,7 +8,8 @@ import StatCard from '@/components/StatCard';
 import ProgressRing from '@/components/ProgressRing';
 import { useRideStore } from '@/store/rideStore';
 import { useAppStore } from '@/store/appStore';
-import { formatDistance, formatDuration, formatDurationShort, formatSpeed, formatCalories } from '@/utils/format';
+import { formatDistance, formatDuration, formatDurationShort, formatSpeed, formatCalories, formatDate } from '@/utils/format';
+import type { RideRecord } from '@/types';
 
 const HomePage: React.FC = () => {
   const {
@@ -23,9 +24,11 @@ const HomePage: React.FC = () => {
   const routes = useAppStore(state => state.routes);
   const goals = useAppStore(state => state.goals);
   const getSummary = useAppStore(state => state.getSummary);
+  const getCompletedRideRecords = useAppStore(state => state.getCompletedRideRecords);
 
   const weeklySummary = useMemo(() => getSummary('week'), [getSummary]);
   const monthlySummary = useMemo(() => getSummary('month'), [getSummary]);
+  const recentRides = useMemo(() => getCompletedRideRecords().slice(0, 5), [getCompletedRideRecords]);
 
   useEffect(() => {
     console.log('[HomePage] Mounted, ride status:', status);
@@ -46,6 +49,14 @@ const HomePage: React.FC = () => {
 
   const goAllRoutes = () => {
     Taro.switchTab({ url: '/pages/route/index' });
+  };
+
+  const goRideDetail = (id: string) => {
+    Taro.navigateTo({ url: `/pages/ride-detail/index?id=${id}` });
+  };
+
+  const goStats = () => {
+    Taro.switchTab({ url: '/pages/stats/index' });
   };
 
   return (
@@ -183,6 +194,56 @@ const HomePage: React.FC = () => {
             </View>
           ))}
         </ScrollView>
+      </View>
+
+      <View className={styles.historySection}>
+        <View className={styles.historyHeader}>
+          <Text className={styles.historyTitle}>
+            <Text className={styles.historyTitleEmoji}>📜</Text>
+            最近骑行记录
+          </Text>
+          <Button className={styles.historyMoreBtn} onClick={goStats}>
+            更多 ›
+          </Button>
+        </View>
+
+        {recentRides.length === 0 ? (
+          <View className={styles.historyEmpty}>
+            <Text className={styles.historyEmptyIcon}>🚲</Text>
+            <Text className={styles.historyEmptyText}>
+              还没有骑行记录{'\n'}
+              点击下方按钮开始第一次骑行吧！
+            </Text>
+          </View>
+        ) : (
+          recentRides.map((ride: RideRecord) => (
+            <View
+              key={ride.id}
+              className={styles.historyItem}
+              onClick={() => goRideDetail(ride.id)}
+            >
+              <View className={styles.historyItemHeader}>
+                <Text className={styles.historyItemDate}>
+                  {formatDate(ride.startedAt)} · {dayjs(ride.startedAt).format('HH:mm')}
+                </Text>
+                <View>
+                  <Text className={styles.historyItemDistance}>
+                    {formatDistance(ride.distance)}
+                  </Text>
+                  <Text className={styles.historyItemDistanceUnit}>km</Text>
+                </View>
+              </View>
+              <View className={styles.historyItemStats}>
+                <Text className={styles.historyItemStat}>⏱️ {formatDurationShort(ride.duration)}</Text>
+                <Text className={styles.historyItemStat}>⚡ {formatSpeed(ride.avgSpeed)}km/h</Text>
+                <Text className={styles.historyItemStat}>🔥 {formatCalories(ride.calories)}kcal</Text>
+                {ride.routeName && (
+                  <Text className={styles.historyItemRouteTag}>🚴 {ride.routeName}</Text>
+                )}
+              </View>
+            </View>
+          ))
+        )}
       </View>
 
       <View className={styles.bannerSection}>

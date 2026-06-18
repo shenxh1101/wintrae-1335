@@ -1,16 +1,19 @@
 import { create } from 'zustand';
+import Taro from '@tarojs/taro';
 import type { RideStatus, RideRecord } from '@/types';
 import { useAppStore } from './appStore';
 
 interface RideStore {
   status: RideStatus;
   currentRide: RideRecord | null;
+  currentRouteId: string | null;
+  currentRouteName: string | null;
   elapsedSeconds: number;
   currentDistance: number;
   currentSpeed: number;
   currentElevation: number;
   currentCalories: number;
-  startRide: () => void;
+  startRide: (routeId?: string, routeName?: string) => void;
   pauseRide: () => void;
   resumeRide: () => void;
   endRide: () => RideRecord | null;
@@ -23,16 +26,20 @@ let timerInterval: ReturnType<typeof setInterval> | null = null;
 export const useRideStore = create<RideStore>((set, get) => ({
   status: 'idle',
   currentRide: null,
+  currentRouteId: null,
+  currentRouteName: null,
   elapsedSeconds: 0,
   currentDistance: 0,
   currentSpeed: 0,
   currentElevation: 0,
   currentCalories: 0,
 
-  startRide: () => {
-    console.log('[RideStore] startRide called');
+  startRide: (routeId?: string, routeName?: string) => {
+    console.log('[RideStore] startRide called, route:', routeId, routeName);
     const startRecord: RideRecord = {
       id: `ride_${Date.now()}`,
+      routeId,
+      routeName,
       distance: 0,
       duration: 0,
       avgSpeed: 0,
@@ -45,6 +52,8 @@ export const useRideStore = create<RideStore>((set, get) => ({
     set({
       status: 'ongoing',
       currentRide: startRecord,
+      currentRouteId: routeId || null,
+      currentRouteName: routeName || null,
       elapsedSeconds: 0,
       currentDistance: 0,
       currentSpeed: 0,
@@ -85,6 +94,8 @@ export const useRideStore = create<RideStore>((set, get) => ({
     const completedRecord: RideRecord | null = state.currentRide
       ? {
           ...state.currentRide,
+          routeId: state.currentRouteId || state.currentRide.routeId,
+          routeName: state.currentRouteName || state.currentRide.routeName,
           distance: state.currentDistance,
           duration: state.elapsedSeconds,
           avgSpeed: state.elapsedSeconds > 0 ? (state.currentDistance / (state.elapsedSeconds / 3600)) : 0,
@@ -98,6 +109,8 @@ export const useRideStore = create<RideStore>((set, get) => ({
     set({
       status: 'idle',
       currentRide: null,
+      currentRouteId: null,
+      currentRouteName: null,
       elapsedSeconds: 0,
       currentDistance: 0,
       currentSpeed: 0,
@@ -106,6 +119,11 @@ export const useRideStore = create<RideStore>((set, get) => ({
     });
     if (completedRecord) {
       useAppStore.getState().addRideRecord(completedRecord);
+      setTimeout(() => {
+        Taro.navigateTo({
+          url: `/pages/ride-complete/index?id=${completedRecord.id}`
+        });
+      }, 300);
     }
     return completedRecord;
   },
@@ -145,6 +163,8 @@ export const useRideStore = create<RideStore>((set, get) => ({
     set({
       status: 'idle',
       currentRide: null,
+      currentRouteId: null,
+      currentRouteName: null,
       elapsedSeconds: 0,
       currentDistance: 0,
       currentSpeed: 0,

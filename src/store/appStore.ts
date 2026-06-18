@@ -36,6 +36,9 @@ interface AppState {
   getSummary: (period: 'week' | 'month') => { distance: number; duration: number; rides: number; calories: number };
   getComments: (feedId: string) => FeedComment[];
   incrementRouteUseCount: (routeId: string) => void;
+  getRideRecordById: (id: string) => RideRecord | undefined;
+  getRideRecordsByRoute: (routeId: string) => RideRecord[];
+  getCompletedRideRecords: () => RideRecord[];
 }
 
 const STORAGE_KEY = 'ridetrack_app_state_v1';
@@ -370,6 +373,22 @@ export const useAppStore = create<AppState>()(
           rides,
           calories: Math.floor(distance * 35)
         };
+      },
+
+      getRideRecordById: (id) => {
+        return get().rideRecords.find(r => r.id === id);
+      },
+
+      getRideRecordsByRoute: (routeId) => {
+        return get().rideRecords
+          .filter(r => r.routeId === routeId && r.status === 'completed')
+          .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime());
+      },
+
+      getCompletedRideRecords: () => {
+        return get().rideRecords
+          .filter(r => r.status === 'completed')
+          .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime());
       }
     }),
     {

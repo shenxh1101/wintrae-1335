@@ -384,3 +384,52 @@
     transform: scale(0.99);
   }
 }
+
+.historySection {
+  margin-bottom: $spacing-lg;
+}
+
+.historyItem {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-md $spacing-lg;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-sm;
+  transition: all $transition-base;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.historyItemHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-xs;
+}
+
+.historyItemDate {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.historyItemDistance {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.historyItemStats {
+  display: flex;
+  gap: $spacing-lg;
+}
+
+.historyItemStat {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}

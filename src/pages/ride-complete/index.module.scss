@@ -1,0 +1,233 @@
+@use '@/styles/variables.scss' as *;
+
+.completePage {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #22C55E 0%, $color-bg-page 40%);
+  padding-bottom: calc(60rpx + env(safe-area-inset-bottom));
+}
+
+.heroSection {
+  padding: $spacing-xl $page-padding $spacing-lg;
+  text-align: center;
+  color: white;
+}
+
+.successBadge {
+  display: inline-block;
+  padding: $spacing-sm $spacing-lg;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: $radius-pill;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  margin-bottom: $spacing-md;
+}
+
+.heroTitle {
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-bold;
+  margin-bottom: $spacing-sm;
+}
+
+.heroSubtitle {
+  font-size: $font-size-base;
+  opacity: 0.9;
+}
+
+.routeTag {
+  display: inline-block;
+  margin-top: $spacing-md;
+  padding: $spacing-xs $spacing-md;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: $radius-pill;
+  font-size: $font-size-sm;
+}
+
+.statsSection {
+  padding: 0 $page-padding;
+  margin-top: $spacing-md;
+}
+
+.mainStatCard {
+  background: $color-bg-card;
+  border-radius: $radius-xl;
+  padding: $spacing-xl;
+  box-shadow: $shadow-card;
+  text-align: center;
+  margin-bottom: $spacing-lg;
+}
+
+.mainStatLabel {
+  font-size: $font-size-base;
+  color: $color-text-secondary;
+  margin-bottom: $spacing-sm;
+}
+
+.mainStatValue {
+  font-size: 96rpx;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  line-height: 1.1;
+  margin-bottom: $spacing-xs;
+}
+
+.mainStatUnit {
+  font-size: $font-size-lg;
+  color: $color-text-secondary;
+  margin-left: $spacing-xs;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $spacing-md;
+  margin-bottom: $spacing-lg;
+}
+
+.statItem {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+}
+
+.statHeader {
+  display: flex;
+  align-items: center;
+  margin-bottom: $spacing-sm;
+}
+
+.statEmoji {
+  font-size: $font-size-xl;
+  margin-right: $spacing-sm;
+}
+
+.statLabel {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.statValue {
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  line-height: 1.2;
+}
+
+.statUnit {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  font-weight: $font-weight-regular;
+  margin-left: 4rpx;
+}
+
+.infoSection {
+  padding: 0 $page-padding;
+  margin-bottom: $spacing-xl;
+}
+
+.infoCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+}
+
+.infoTitle {
+  font-size: $font-size-base;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+  display: flex;
+  align-items: center;
+}
+
+.infoTitleEmoji {
+  margin-right: $spacing-sm;
+}
+
+.infoRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $spacing-sm 0;
+  border-bottom: 1rpx solid $color-border-light;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.infoLabel {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.infoValue {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+}
+
+.actionSection {
+  padding: 0 $page-padding;
+}
+
+.actionRow {
+  display: flex;
+  gap: $spacing-md;
+  margin-bottom: $spacing-md;
+}
+
+.primaryBtn {
+  @include button-primary;
+  flex: 1;
+  height: 92rpx;
+  font-size: $font-size-base;
+}
+
+.secondaryBtn {
+  @include button-secondary;
+  flex: 1;
+  height: 92rpx;
+  font-size: $font-size-base;
+}
+
+.fullBtn {
+  @include button-secondary;
+  width: 100%;
+  height: 92rpx;
+  font-size: $font-size-base;
+}
+
+.achievementTip {
+  margin-top: $spacing-lg;
+  background: rgba(245, 158, 11, 0.1);
+  border: 2rpx solid rgba(245, 158, 11, 0.3);
+  border-radius: $radius-lg;
+  padding: $spacing-md $spacing-lg;
+  display: flex;
+  align-items: flex-start;
+}
+
+.achievementEmoji {
+  font-size: 40rpx;
+  margin-right: $spacing-md;
+  flex-shrink: 0;
+}
+
+.achievementContent {
+  flex: 1;
+}
+
+.achievementTitle {
+  font-size: $font-size-base;
+  font-weight: $font-weight-semibold;
+  color: #B45309;
+  margin-bottom: 4rpx;
+}
+
+.achievementText {
+  font-size: $font-size-sm;
+  color: #92400E;
+  line-height: 1.5;
+}
