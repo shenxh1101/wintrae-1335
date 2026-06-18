@@ -1,0 +1,88 @@
+@use '@/styles/variables.scss' as *;
+
+.feedPage {
+  min-height: 100vh;
+  padding: 0 $page-padding;
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+}
+
+.pageHeader {
+  padding-top: $spacing-lg;
+  padding-bottom: $spacing-md;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-sm;
+}
+
+.pageTitle {
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.publishBtn {
+  @include button-reset;
+  padding: $spacing-sm $spacing-lg;
+  background: $color-primary-gradient;
+  color: $color-text-white;
+  border-radius: $radius-button;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  gap: $spacing-xs;
+  transition: all $transition-base;
+
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.97);
+  }
+}
+
+.tabsRow {
+  @include scroll-x-container;
+  margin: 0 (-$page-padding) $spacing-md;
+  padding: 0 $page-padding;
+}
+
+.tabItem {
+  @include scroll-x-item(auto);
+  display: inline-flex;
+  align-items: center;
+  padding: $spacing-sm $spacing-lg;
+  background: $color-bg-card;
+  border-radius: $radius-button;
+  margin-right: $spacing-sm;
+  box-shadow: $shadow-card;
+  transition: all $transition-base;
+
+  &.active {
+    background: $color-primary-gradient;
+    color: $color-text-white;
+    box-shadow: 0 6rpx 18rpx rgba(34, 197, 94, 0.25);
+  }
+}
+
+.tabText {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+}
+
+.emptyState {
+  padding: $spacing-xl * 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.emptyIcon {
+  font-size: 120rpx;
+  opacity: 0.4;
+}
+
+.emptyText {
+  font-size: $font-size-md;
+  color: $color-text-tertiary;
+  text-align: center;
+  line-height: 1.5;
+}

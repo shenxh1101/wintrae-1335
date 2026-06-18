@@ -1,0 +1,177 @@
+@use '@/styles/variables.scss' as *;
+
+.equipmentCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-md;
+  transition: all $transition-base;
+
+  &:active {
+    transform: translateY(2rpx);
+    box-shadow: $shadow-card-hover;
+  }
+}
+
+.cardHeader {
+  display: flex;
+  gap: $spacing-md;
+  padding: $spacing-lg;
+}
+
+.equipmentImage {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: $radius-md;
+  flex-shrink: 0;
+  background: $color-bg-hover;
+}
+
+.headerInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.nameRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $spacing-sm;
+}
+
+.equipmentName {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  @include text-ellipsis;
+  flex: 1;
+}
+
+.statusTag {
+  padding: 6rpx 16rpx;
+  border-radius: $radius-button;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  flex-shrink: 0;
+
+  &.statusGood {
+    background: $color-bg-tag;
+    color: $color-primary-dark;
+  }
+  &.statusWarning {
+    background: #FEF3C7;
+    color: #B45309;
+  }
+  &.statusAttention {
+    background: #FEE2E2;
+    color: #B91C1C;
+  }
+}
+
+.brandModel {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  @include text-ellipsis;
+}
+
+.totalKmRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+}
+
+.totalKm {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.kmUnit {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.divider {
+  height: 1rpx;
+  background: $color-divider;
+  margin: 0 $spacing-lg;
+}
+
+.partsSection {
+  padding: $spacing-lg;
+}
+
+.partsTitle {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  margin-bottom: $spacing-md;
+  font-weight: $font-weight-medium;
+}
+
+.partsList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.partItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-sm $spacing-md;
+  background: $color-bg-hover;
+  border-radius: $radius-sm;
+}
+
+.partInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.partName {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+  @include text-ellipsis;
+}
+
+.partDetail {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: 4rpx;
+}
+
+.progressWrapper {
+  width: 120rpx;
+  margin-left: $spacing-md;
+  flex-shrink: 0;
+}
+
+.progressBar {
+  width: 100%;
+  height: 12rpx;
+  background: $color-border;
+  border-radius: $radius-xs;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: $radius-xs;
+  transition: width $transition-base;
+
+  &.good { background: $color-primary; }
+  &.warning { background: $color-warning; }
+  &.danger { background: $color-error; }
+}
+
+.progressText {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  text-align: right;
+  margin-top: 4rpx;
+}

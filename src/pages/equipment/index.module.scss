@@ -1,0 +1,151 @@
+@use '@/styles/variables.scss' as *;
+
+.equipmentPage {
+  min-height: 100vh;
+  padding: 0 $page-padding;
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+}
+
+.pageHeader {
+  padding-top: $spacing-lg;
+  padding-bottom: $spacing-md;
+}
+
+.pageTitle {
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-sm;
+}
+
+.pageSubtitle {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.reminderBanner {
+  margin-top: $spacing-md;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  margin-bottom: $spacing-lg;
+
+  &.attention {
+    background: linear-gradient(135deg, #FEE2E2 0%, #FEF2F2 100%);
+    border: 1rpx solid #FECACA;
+  }
+  &.warning {
+    background: linear-gradient(135deg, #FEF3C7 0%, #FFFBEB 100%);
+    border: 1rpx solid #FDE68A;
+  }
+  &.good {
+    background: linear-gradient(135deg, #DCFCE7 0%, #F0FDF4 100%);
+    border: 1rpx solid #BBF7D0;
+  }
+}
+
+.reminderIcon {
+  font-size: 56rpx;
+  flex-shrink: 0;
+}
+
+.reminderContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.reminderTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: 4rpx;
+}
+
+.reminderDesc {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: 1.5;
+}
+
+.sectionTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+  margin-top: $spacing-md;
+}
+
+.sectionTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.sectionCount {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.tipsSection {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-lg;
+}
+
+.tipsTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.tipsList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.tipItem {
+  display: flex;
+  gap: $spacing-sm;
+  align-items: flex-start;
+}
+
+.tipIcon {
+  font-size: 28rpx;
+  flex-shrink: 0;
+  margin-top: 2rpx;
+}
+
+.tipText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: 1.5;
+}
+
+.addBtn {
+  @include button-reset;
+  position: fixed;
+  right: $page-padding;
+  bottom: calc(140rpx + env(safe-area-inset-bottom));
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  background: $color-primary-gradient;
+  box-shadow: 0 8rpx 28rpx rgba(34, 197, 94, 0.4);
+  color: $color-text-white;
+  font-size: 56rpx;
+  z-index: 99;
+
+  &:active {
+    transform: scale(0.92);
+    opacity: 0.9;
+  }
+}

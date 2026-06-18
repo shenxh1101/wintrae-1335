@@ -1,0 +1,223 @@
+@use '@/styles/variables.scss' as *;
+
+.statsPage {
+  min-height: 100vh;
+  padding: 0 $page-padding;
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+}
+
+.pageHeader {
+  padding-top: $spacing-lg;
+  padding-bottom: $spacing-md;
+}
+
+.pageTitle {
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+}
+
+.periodSwitcher {
+  display: flex;
+  background: $color-bg-card;
+  border-radius: $radius-button;
+  padding: 8rpx;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-md;
+}
+
+.periodBtn {
+  @include button-reset;
+  flex: 1;
+  height: 68rpx;
+  border-radius: $radius-button;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  transition: all $transition-base;
+  color: $color-text-secondary;
+
+  &.active {
+    background: $color-primary-gradient;
+    color: $color-text-white;
+    box-shadow: 0 4rpx 12rpx rgba(34, 197, 94, 0.25);
+  }
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $spacing-sm;
+  margin-bottom: $spacing-lg;
+}
+
+.summaryItem {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-md $spacing-sm;
+  box-shadow: $shadow-card;
+  text-align: center;
+}
+
+.summaryEmoji {
+  font-size: 36rpx;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.summaryValue {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  line-height: 1.2;
+  display: block;
+}
+
+.summaryLabel {
+  font-size: 20rpx;
+  color: $color-text-tertiary;
+  margin-top: 4rpx;
+  display: block;
+}
+
+.sectionTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+  margin-top: $spacing-md;
+}
+
+.goalsSection {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $spacing-md;
+  margin-bottom: $spacing-lg;
+}
+
+.goalCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.goalInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+}
+
+.goalName {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  @include text-ellipsis;
+}
+
+.goalDetail {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.bestGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $spacing-md;
+  margin-bottom: $spacing-lg;
+}
+
+.bestCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+}
+
+.bestHeader {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  margin-bottom: $spacing-xs;
+}
+
+.bestEmoji {
+  font-size: 36rpx;
+}
+
+.bestValue {
+  display: flex;
+  align-items: baseline;
+  gap: 6rpx;
+}
+
+.bestNumber {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  line-height: 1.2;
+}
+
+.bestUnit {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.bestName {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.bestDate {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.totalSection {
+  background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+  border-radius: $radius-xl;
+  padding: $spacing-xl;
+  color: $color-text-white;
+  box-shadow: 0 8rpx 28rpx rgba(139, 92, 246, 0.3);
+  margin-bottom: $spacing-lg;
+}
+
+.totalTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  margin-bottom: $spacing-md;
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.totalGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $spacing-md;
+}
+
+.totalItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.totalValue {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  line-height: 1.2;
+}
+
+.totalLabel {
+  font-size: $font-size-xs;
+  opacity: 0.8;
+}

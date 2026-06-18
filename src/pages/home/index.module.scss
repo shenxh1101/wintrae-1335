@@ -1,0 +1,251 @@
+@use '@/styles/variables.scss' as *;
+
+.homePage {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #D1FAE5 0%, #F0FDF4 35%, $color-bg-page 100%);
+  padding: 0 $page-padding;
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+}
+
+.heroSection {
+  padding-top: $spacing-lg;
+  padding-bottom: $spacing-xl;
+}
+
+.greetingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-lg;
+}
+
+.greeting {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary-dark;
+}
+
+.greetingName {
+  color: $color-primary-dark;
+}
+
+.dateText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin-top: 4rpx;
+}
+
+.avatarIcon {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, $color-primary-light 0%, $color-primary 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44rpx;
+  box-shadow: 0 6rpx 20rpx rgba(34, 197, 94, 0.3);
+}
+
+.todayOverview {
+  background: $color-bg-card;
+  border-radius: $radius-xl;
+  padding: $spacing-xl;
+  box-shadow: $shadow-card;
+  display: flex;
+  align-items: center;
+  gap: $spacing-xl;
+  margin-bottom: $spacing-lg;
+}
+
+.overviewLeft {
+  flex-shrink: 0;
+}
+
+.overviewRight {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.overviewTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-xs;
+}
+
+.todayStats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-sm;
+}
+
+.miniStat {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.miniValue {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-primary-dark;
+  line-height: 1.2;
+}
+
+.miniLabel {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.rideControlSection {
+  background: $color-bg-card;
+  border-radius: $radius-xl;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-lg;
+}
+
+.sectionTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.sectionTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.sectionMore {
+  font-size: $font-size-sm;
+  color: $color-primary;
+}
+
+.realtimeStats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $spacing-md;
+  margin-top: $spacing-md;
+}
+
+.routesSection {
+  margin-bottom: $spacing-lg;
+}
+
+.routesScroll {
+  display: flex;
+  gap: $spacing-md;
+  margin: 0 (-$page-padding);
+  padding: 0 $page-padding;
+}
+
+.routeQuickCard {
+  @include scroll-x-item(320rpx);
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  box-shadow: $shadow-card;
+  transition: all $transition-base;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.routeQuickCover {
+  width: 100%;
+  height: 160rpx;
+  position: relative;
+}
+
+.routeQuickImg {
+  width: 100%;
+  height: 100%;
+}
+
+.routeQuickInfo {
+  padding: $spacing-md;
+}
+
+.routeQuickName {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  @include text-ellipsis;
+}
+
+.routeQuickStats {
+  display: flex;
+  gap: $spacing-sm;
+  margin-top: $spacing-xs;
+}
+
+.routeQuickStat {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.bannerSection {
+  background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+  border-radius: $radius-xl;
+  padding: $spacing-xl;
+  color: $color-text-white;
+  box-shadow: 0 8rpx 28rpx rgba(139, 92, 246, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+.bannerTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  margin-bottom: $spacing-xs;
+}
+
+.bannerDesc {
+  font-size: $font-size-sm;
+  opacity: 0.9;
+  line-height: 1.5;
+  margin-bottom: $spacing-md;
+}
+
+.bannerProgress {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.bannerBar {
+  flex: 1;
+  height: 16rpx;
+  background: rgba(255,255,255,0.25);
+  border-radius: $radius-round;
+  overflow: hidden;
+}
+
+.bannerBarFill {
+  height: 100%;
+  background: linear-gradient(90deg, #FDE68A 0%, #FCD34D 100%);
+  border-radius: $radius-round;
+  transition: width $transition-base;
+}
+
+.bannerPercent {
+  font-size: $font-size-md;
+  font-weight: $font-weight-bold;
+  min-width: 80rpx;
+  text-align: right;
+}
+
+.bannerEmoji {
+  position: absolute;
+  right: $spacing-lg;
+  top: $spacing-lg;
+  font-size: 80rpx;
+  opacity: 0.3;
+}

@@ -1,0 +1,100 @@
+@use '@/styles/variables.scss' as *;
+
+.trendChart {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+}
+
+.chartHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-lg;
+}
+
+.chartTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.summaryRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+}
+
+.summaryValue {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.summaryUnit {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.chartBody {
+  position: relative;
+  height: 320rpx;
+  display: flex;
+  align-items: flex-end;
+  gap: 12rpx;
+  padding: $spacing-md 0;
+}
+
+.barWrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $spacing-xs;
+  height: 100%;
+  min-width: 0;
+}
+
+.barContainer {
+  flex: 1;
+  width: 100%;
+  max-width: 56rpx;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bar {
+  width: 100%;
+  background: linear-gradient(180deg, $color-primary 0%, $color-primary-light 100%);
+  border-radius: $radius-xs $radius-xs 4rpx 4rpx;
+  transition: height $transition-base;
+  position: relative;
+
+  &.empty {
+    background: $color-divider;
+  }
+
+  &.peak {
+    background: linear-gradient(180deg, $color-achievement 0%, #A78BFA 100%);
+  }
+}
+
+.barValue {
+  position: absolute;
+  top: -36rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 18rpx;
+  color: $color-primary;
+  font-weight: $font-weight-semibold;
+  white-space: nowrap;
+}
+
+.barLabel {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  flex-shrink: 0;
+}

@@ -1,0 +1,40 @@
+// ============================================
+// 主题配色变量 - 骑行App（活力绿主题）
+// ============================================
+
+// 品牌主题色：活力绿（代表健康、自然、运动）
+$color-primary: #22C55E;
+$color-primary-light: #86EFAC;
+$color-primary-dark: #16A34A;
+$color-primary-gradient: linear-gradient(135deg, #22C55E 0%, #16A34A 100%);
+
+// 功能色
+$color-success: #00B42A;
+$color-warning: #F59E0B;
+$color-error: #EF4444;
+$color-info: #3B82F6;
+
+// 业务特色色
+$color-achievement: #8B5CF6;
+$color-speed: #F97316;
+$color-distance: #06B6D4;
+$color-calorie: #EC4899;
+
+// 背景色
+$color-bg-page: #F0FDF4;
+$color-bg-card: #ffffff;
+$color-bg-hover: #F2F3F5;
+$color-bg-tag: #DCFCE7;
+
+// 文本色
+$color-text-primary: #1D2129;
+$color-text-secondary: #4E5969;
+$color-text-tertiary: #86909C;
+$color-text-disabled: #C9CDD4;
+$color-text-white: #ffffff;
+$color-text-primary-dark: #052E16;
+
+// 边框色
+$color-border: #E5E6EB;
+$color-divider: #F2F3F5;
+$color-border-primary: #BBF7D0;
