@@ -10,21 +10,35 @@ export interface FeedCardProps {
   feed: Feed;
   onClick?: () => void;
   onCommentClick?: () => void;
+  onLikeClick?: () => { likes: number; isLiked: boolean } | void;
 }
 
-const FeedCard: React.FC<FeedCardProps> = ({ feed, onClick, onCommentClick }) => {
+const FeedCard: React.FC<FeedCardProps> = ({ feed, onClick, onCommentClick, onLikeClick }) => {
   const [isLiked, setIsLiked] = useState(feed.isLiked);
   const [likes, setLikes] = useState(feed.likes);
+
+  React.useEffect(() => {
+    setIsLiked(feed.isLiked);
+    setLikes(feed.likes);
+  }, [feed.isLiked, feed.likes]);
 
   const handleLike = (e) => {
     e.stopPropagation && e.stopPropagation();
     Taro.vibrateShort({ type: 'light' });
-    if (isLiked) {
-      setLikes(likes - 1);
+    if (onLikeClick) {
+      const result = onLikeClick();
+      if (result) {
+        setIsLiked(result.isLiked);
+        setLikes(result.likes);
+      }
     } else {
-      setLikes(likes + 1);
+      if (isLiked) {
+        setLikes(likes - 1);
+      } else {
+        setLikes(likes + 1);
+      }
+      setIsLiked(!isLiked);
     }
-    setIsLiked(!isLiked);
     console.log('[FeedCard] Toggle like for feed:', feed.id, 'new state:', !isLiked);
   };
 

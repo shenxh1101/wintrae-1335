@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { RideStatus, RideRecord } from '@/types';
+import { useAppStore } from './appStore';
 
 interface RideStore {
   status: RideStatus;
@@ -103,6 +104,9 @@ export const useRideStore = create<RideStore>((set, get) => ({
       currentElevation: 0,
       currentCalories: 0
     });
+    if (completedRecord) {
+      useAppStore.getState().addRideRecord(completedRecord);
+    }
     return completedRecord;
   },
 

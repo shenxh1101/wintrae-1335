@@ -4,21 +4,8 @@ import Taro from '@tarojs/taro';
 import classnames from 'classnames';
 import styles from './index.module.scss';
 import EquipmentCard from '@/components/EquipmentCard';
-import { mockEquipments } from '@/data/mockEquipments';
-import type { Equipment, EquipmentPart } from '@/types';
-import { calculateDaysUntil, addMonths } from '@/utils/format';
-
-const calcPartStatus = (part: EquipmentPart) => {
-  const kmPercent = Math.min(100, (part.currentKm / part.lifespanKm) * 100);
-  const nextDate = addMonths(part.lastReplacedAt, part.lifespanMonths);
-  const days = calculateDaysUntil(nextDate);
-  const monthsPercent = Math.min(100, ((part.lifespanMonths * 30 - Math.max(0, days)) / (part.lifespanMonths * 30)) * 100);
-  const percent = Math.max(kmPercent, monthsPercent);
-  let status: 'good' | 'warning' | 'danger' = 'good';
-  if (percent >= 85 || days <= 7) status = 'danger';
-  else if (percent >= 65 || days <= 30) status = 'warning';
-  return { status, days };
-};
+import { useAppStore, calcPartStatus } from '@/store/appStore';
+import type { Equipment } from '@/types';
 
 const getEquipmentStatus = (equipment: Equipment) => {
   let hasDanger = false;
@@ -45,11 +32,13 @@ const maintenanceTips = [
 ];
 
 const EquipmentPage: React.FC = () => {
+  const equipments = useAppStore(state => state.equipments);
+
   const summary = useMemo(() => {
     let totalAttention = 0;
     let totalWarning = 0;
     let attentionItems: string[] = [];
-    mockEquipments.forEach(eq => {
+    equipments.forEach(eq => {
       const s = getEquipmentStatus(eq);
       if (s.hasDanger) {
         totalAttention++;
@@ -59,7 +48,7 @@ const EquipmentPage: React.FC = () => {
       }
     });
     return { totalAttention, totalWarning, attentionItems };
-  }, []);
+  }, [equipments]);
 
   const bannerType = summary.totalAttention > 0 ? 'attention' : summary.totalWarning > 0 ? 'warning' : 'good';
 
@@ -113,10 +102,10 @@ const EquipmentPage: React.FC = () => {
       >
         <View className={styles.sectionTitleRow}>
           <Text className={styles.sectionTitle}>我的装备</Text>
-          <Text className={styles.sectionCount}>共 {mockEquipments.length} 辆</Text>
+          <Text className={styles.sectionCount}>共 {equipments.length} 辆</Text>
         </View>
 
-        {mockEquipments.map(eq => (
+        {equipments.map(eq => (
           <EquipmentCard
             key={eq.id}
             equipment={eq}

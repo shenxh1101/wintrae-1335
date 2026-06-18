@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { View, Text, ScrollView, Image, Button } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import dayjs from 'dayjs';
@@ -7,8 +7,7 @@ import RideButton from '@/components/RideButton';
 import StatCard from '@/components/StatCard';
 import ProgressRing from '@/components/ProgressRing';
 import { useRideStore } from '@/store/rideStore';
-import { mockRoutes } from '@/data/mockRoutes';
-import { weeklySummary, mockGoals } from '@/data/mockStats';
+import { useAppStore } from '@/store/appStore';
 import { formatDistance, formatDuration, formatDurationShort, formatSpeed, formatCalories } from '@/utils/format';
 
 const HomePage: React.FC = () => {
@@ -21,18 +20,25 @@ const HomePage: React.FC = () => {
     currentCalories
   } = useRideStore();
 
+  const routes = useAppStore(state => state.routes);
+  const goals = useAppStore(state => state.goals);
+  const getSummary = useAppStore(state => state.getSummary);
+
+  const weeklySummary = useMemo(() => getSummary('week'), [getSummary]);
+  const monthlySummary = useMemo(() => getSummary('month'), [getSummary]);
+
   useEffect(() => {
     console.log('[HomePage] Mounted, ride status:', status);
   }, [status]);
 
-  const weeklyGoal = mockGoals.find(g => g.id === 'g1');
+  const weeklyGoal = goals.find(g => g.period === 'weekly' && g.unit === 'km');
   const goalPercent = weeklyGoal ? Math.min(100, (weeklyGoal.current / weeklyGoal.target) * 100) : 0;
 
   const todayDate = dayjs().format('M月D日 dddd');
   const hour = dayjs().hour();
   const greeting = hour < 6 ? '凌晨好' : hour < 12 ? '早上好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好';
 
-  const favoriteRoutes = mockRoutes.filter(r => r.isFavorite).slice(0, 4);
+  const favoriteRoutes = useMemo(() => routes.filter(r => r.isFavorite).slice(0, 4), [routes]);
 
   const goRouteDetail = (id: string) => {
     Taro.navigateTo({ url: `/pages/route-detail/index?id=${id}` });
@@ -183,13 +189,13 @@ const HomePage: React.FC = () => {
         <Text className={styles.bannerEmoji}>🏆</Text>
         <Text className={styles.bannerTitle}>本月骑行挑战</Text>
         <Text className={styles.bannerDesc}>
-          完成 500km 即可解锁「月度骑士」勋章！距离目标还有 {Math.max(0, 500 - weeklySummary.distance * 4).toFixed(0)}km
+          完成 500km 即可解锁「月度骑士」勋章！距离目标还有 {Math.max(0, 500 - monthlySummary.distance).toFixed(0)}km
         </Text>
         <View className={styles.bannerProgress}>
           <View className={styles.bannerBar}>
-            <View className={styles.bannerBarFill} style={{ width: `${Math.min(goalPercent * 1.3, 100)}%` }} />
+            <View className={styles.bannerBarFill} style={{ width: `${Math.min((monthlySummary.distance / 500) * 100, 100)}%` }} />
           </View>
-          <Text className={styles.bannerPercent}>{Math.min(Math.round(goalPercent * 1.3), 100)}%</Text>
+          <Text className={styles.bannerPercent}>{Math.min(Math.round((monthlySummary.distance / 500) * 100), 100)}%</Text>
         </View>
       </View>
     </ScrollView>

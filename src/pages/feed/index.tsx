@@ -4,7 +4,7 @@ import Taro from '@tarojs/taro';
 import classnames from 'classnames';
 import styles from './index.module.scss';
 import FeedCard from '@/components/FeedCard';
-import { mockFeeds } from '@/data/mockFeeds';
+import { useAppStore } from '@/store/appStore';
 
 type FeedType = 'recommend' | 'follow' | 'nearby';
 
@@ -17,6 +17,9 @@ const tabs: { key: FeedType; label: string; icon: string }[] = [
 const FeedPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<FeedType>('recommend');
 
+  const feeds = useAppStore(state => state.feeds);
+  const toggleFeedLike = useAppStore(state => state.toggleFeedLike);
+
   const goPublish = () => {
     Taro.navigateTo({ url: '/pages/feed-publish/index' });
     console.log('[FeedPage] Go to publish');
@@ -25,6 +28,10 @@ const FeedPage: React.FC = () => {
   const goComment = (id: string) => {
     Taro.navigateTo({ url: `/pages/feed-comment/index?id=${id}` });
     console.log('[FeedPage] Go to comment for feed:', id);
+  };
+
+  const handleLike = (feedId: string) => {
+    return toggleFeedLike(feedId);
   };
 
   return (
@@ -58,11 +65,12 @@ const FeedPage: React.FC = () => {
         }}
       >
         {activeTab === 'recommend' ? (
-          mockFeeds.map(feed => (
+          feeds.map(feed => (
             <FeedCard
               key={feed.id}
               feed={feed}
               onCommentClick={() => goComment(feed.id)}
+              onLikeClick={() => handleLike(feed.id)}
             />
           ))
         ) : (

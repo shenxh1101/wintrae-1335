@@ -5,9 +5,7 @@ import classnames from 'classnames';
 import styles from './index.module.scss';
 import TrendChart from '@/components/TrendChart';
 import ProgressRing from '@/components/ProgressRing';
-import {
-  weeklyStats, monthlyStats, weeklySummary, monthlySummary, mockGoals, mockPersonalBests, totalStats
-} from '@/data/mockStats';
+import { useAppStore } from '@/store/appStore';
 import { formatCalories, formatDurationShort } from '@/utils/format';
 
 type Period = 'week' | 'month';
@@ -24,11 +22,32 @@ const bestIconMap: Record<string, string> = {
 const StatsPage: React.FC = () => {
   const [period, setPeriod] = useState<Period>('week');
 
-  const currentStats = period === 'week' ? weeklyStats : monthlyStats;
-  const currentSummary = period === 'week' ? weeklySummary : monthlySummary;
-  const currentGoals = mockGoals.filter(g =>
+  const goals = useAppStore(state => state.goals);
+  const personalBests = useAppStore(state => state.personalBests);
+  const rideRecords = useAppStore(state => state.rideRecords);
+  const getDailyStats = useAppStore(state => state.getDailyStats);
+  const getSummary = useAppStore(state => state.getSummary);
+
+  const currentStats = useMemo(() => getDailyStats(period), [getDailyStats, period]);
+  const currentSummary = useMemo(() => getSummary(period), [getSummary, period]);
+  const currentGoals = useMemo(() => goals.filter(g =>
     period === 'week' ? g.period === 'weekly' : g.period === 'monthly'
-  );
+  ), [goals, period]);
+
+  const totalStats = useMemo(() => {
+    const completedRecords = rideRecords.filter(r => r.status === 'completed');
+    const totalDistance = completedRecords.reduce((s, r) => s + r.distance, 0);
+    const totalDuration = completedRecords.reduce((s, r) => s + r.duration, 0);
+    const totalCalories = completedRecords.reduce((s, r) => s + r.calories, 0);
+    return {
+      totalDistance: +totalDistance.toFixed(1),
+      totalRides: completedRecords.length,
+      totalHours: +(totalDuration / 3600).toFixed(1),
+      totalCalories: Math.floor(totalCalories),
+      avgDistance: completedRecords.length > 0 ? +(totalDistance / completedRecords.length).toFixed(1) : 0,
+      avgDuration: completedRecords.length > 0 ? Math.round(totalDuration / 60 / completedRecords.length) : 0
+    };
+  }, [rideRecords]);
 
   const goalColors = ['#22C55E', '#3B82F6', '#8B5CF6', '#F59E0B'];
 
@@ -130,7 +149,7 @@ const StatsPage: React.FC = () => {
 
         <Text className={styles.sectionTitle}>🏆 个人最佳成绩</Text>
         <View className={styles.bestGrid}>
-          {mockPersonalBests.map(pb => (
+          {personalBests.map(pb => (
             <View key={pb.id} className={styles.bestCard}>
               <View className={styles.bestHeader}>
                 <Text className={styles.bestEmoji}>{bestIconMap[pb.icon] || '🎖️'}</Text>
@@ -149,7 +168,7 @@ const StatsPage: React.FC = () => {
           <Text className={styles.totalTitle}>💎 累计骑行数据</Text>
           <View className={styles.totalGrid}>
             <View className={styles.totalItem}>
-              <Text className={styles.totalValue}>{(totalStats.totalDistance / 1000 < 1 ? totalStats.totalDistance.toFixed(0) : (totalStats.totalDistance / 1000).toFixed(1)}{totalStats.totalDistance >= 1000 ? 'k' : ''}</Text>
+              <Text className={styles.totalValue}>{(totalStats.totalDistance < 1000 ? totalStats.totalDistance.toFixed(0) : (totalStats.totalDistance / 1000).toFixed(1))}{totalStats.totalDistance >= 1000 ? 'k' : ''}</Text>
               <Text className={styles.totalLabel}>总里程 (km)</Text>
             </View>
             <View className={styles.totalItem}>

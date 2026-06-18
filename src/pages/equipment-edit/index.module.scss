@@ -1,47 +1,381 @@
 @use '@/styles/variables.scss' as *;
 
-.placeholderPage {
+.editPage {
   min-height: 100vh;
-  padding: $spacing-xl $page-padding;
+  background: $color-bg-page;
+  padding: 0 $page-padding;
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+}
+
+.pageHeader {
+  padding-top: $spacing-lg;
+  padding-bottom: $spacing-md;
+}
+
+.pageTitle {
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-sm;
+}
+
+.basicSection {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-lg;
+}
+
+.equipmentHeader {
+  display: flex;
+  gap: $spacing-md;
+  margin-bottom: $spacing-lg;
+  padding-bottom: $spacing-lg;
+  border-bottom: 1rpx solid $color-divider;
+}
+
+.equipmentImage {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: $radius-md;
+  flex-shrink: 0;
+  background: $color-bg-hover;
+}
+
+.equipmentInfo {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: $spacing-lg;
-  background: linear-gradient(180deg, #F0FDF4 0%, $color-bg-page 100%);
+  gap: $spacing-xs;
 }
 
-.placeholderIcon {
-  font-size: 160rpx;
-  opacity: 0.5;
+.equipmentName {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  @include text-ellipsis;
 }
 
-.placeholderTitle {
-  font-size: $font-size-xxl;
+.equipmentBrand {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  @include text-ellipsis;
+}
+
+.equipmentType {
+  display: inline-block;
+  padding: 4rpx 16rpx;
+  background: $color-bg-tag;
+  color: $color-primary-dark;
+  border-radius: $radius-button;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  align-self: flex-start;
+  margin-top: 4rpx;
+}
+
+.formGroup {
+  margin-bottom: $spacing-md;
+}
+
+.formLabel {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+  margin-bottom: $spacing-sm;
+  display: block;
+}
+
+.formInput {
+  width: 100%;
+  height: 80rpx;
+  background: $color-bg-hover;
+  border-radius: $radius-md;
+  padding: 0 $spacing-md;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  box-sizing: border-box;
+}
+
+.partsSection {
+  margin-bottom: $spacing-lg;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.sectionTitle {
+  font-size: $font-size-lg;
   font-weight: $font-weight-semibold;
   color: $color-text-primary;
 }
 
-.placeholderDesc {
+.sectionTip {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.partsList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.partCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+}
+
+.partHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.partNameRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.partName {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.partStatus {
+  padding: 4rpx 16rpx;
+  border-radius: $radius-button;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+
+  &.good { background: $color-bg-tag; color: $color-primary-dark; }
+  &.warning { background: #FEF3C7; color: #B45309; }
+  &.danger { background: #FEE2E2; color: #B91C1C; }
+}
+
+.partInfoRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-md;
+}
+
+.partInfoItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.partInfoLabel {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.partInfoValue {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+}
+
+.progressRow {
+  margin-top: $spacing-sm;
+}
+
+.progressLabelRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-xs;
+}
+
+.progressLabelText {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.progressValueText {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+
+  &.good { color: $color-primary; }
+  &.warning { color: $color-warning; }
+  &.danger { color: $color-error; }
+}
+
+.progressBar {
+  width: 100%;
+  height: 16rpx;
+  background: $color-border;
+  border-radius: $radius-xs;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: $radius-xs;
+  transition: width $transition-base;
+
+  &.good { background: $color-primary; }
+  &.warning { background: $color-warning; }
+  &.danger { background: $color-error; }
+}
+
+.editBtn {
+  @include button-reset;
+  padding: $spacing-xs $spacing-sm;
+  background: $color-bg-hover;
+  color: $color-primary;
+  border-radius: $radius-button;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  gap: 4rpx;
+
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.95);
+  }
+}
+
+.modalMask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: $page-padding;
+}
+
+.modalContent {
+  background: $color-bg-card;
+  border-radius: $radius-xl;
+  width: 100%;
+  max-width: 650rpx;
+  padding: $spacing-xl;
+  box-shadow: $shadow-popup;
+}
+
+.modalTitle {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-lg;
+  text-align: center;
+}
+
+.modalActions {
+  display: flex;
+  gap: $spacing-md;
+  margin-top: $spacing-lg;
+}
+
+.modalBtn {
+  @include button-reset;
+  flex: 1;
+  height: 88rpx;
+  border-radius: $radius-button;
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  transition: all $transition-base;
+
+  &.cancel { background: $color-bg-hover; color: $color-text-secondary; }
+  &.confirm { background: $color-primary-gradient; color: $color-text-white; }
+
+  &:active {
+    transform: scale(0.97); opacity: 0.9;
+  }
+}
+
+.inputRow {
+  display: flex;
+  gap: $spacing-sm;
+}
+
+.halfInput {
+  flex: 1;
+}
+
+.inputWithUnit {
+  position: relative;
+}
+
+.inputUnit {
+  position: absolute;
+  right: $spacing-md;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.saveBar {
+  position: fixed;
+  left: $page-padding;
+  right: $page-padding;
+  bottom: calc(40rpx + env(safe-area-inset-bottom));
+}
+
+.saveBtn {
+  @include button-reset;
+  width: 100%;
+  height: 96rpx;
+  background: $color-primary-gradient;
+  color: $color-text-white;
+  border-radius: $radius-button;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  box-shadow: $shadow-float;
+
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.99);
+  }
+}
+
+.emptyState {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-xl * 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.emptyIcon {
+  font-size: 100rpx;
+  opacity: 0.4;
+}
+
+.emptyText {
   font-size: $font-size-md;
   color: $color-text-tertiary;
   text-align: center;
-  line-height: 1.6;
-  max-width: 500rpx;
 }
 
 .backBtn {
   @include button-reset;
-  padding: $spacing-md $spacing-xl;
+  padding: $spacing-sm $spacing-md;
   background: $color-primary-gradient;
   color: $color-text-white;
   border-radius: $radius-button;
-  font-size: $font-size-md;
-  font-weight: $font-weight-medium;
+  font-size: $font-size-sm;
+  gap: $spacing-xs;
   margin-top: $spacing-lg;
-
-  &:active {
-    opacity: 0.9;
-    transform: scale(0.97);
-  }
 }

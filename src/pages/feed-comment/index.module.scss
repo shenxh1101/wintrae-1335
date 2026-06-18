@@ -1,47 +1,231 @@
 @use '@/styles/variables.scss' as *;
 
-.placeholderPage {
+.commentPage {
   min-height: 100vh;
-  padding: $spacing-xl $page-padding;
+  background: $color-bg-page;
   display: flex;
   flex-direction: column;
+}
+
+.feedSection {
+  background: $color-bg-card;
+  border-bottom: 1rpx solid $color-divider;
+  padding: $spacing-lg $page-padding;
+}
+
+.feedHeader {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: $spacing-lg;
-  background: linear-gradient(180deg, #F0FDF4 0%, $color-bg-page 100%);
+  gap: $spacing-md;
+  margin-bottom: $spacing-md;
 }
 
-.placeholderIcon {
-  font-size: 160rpx;
-  opacity: 0.5;
+.avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background: $color-bg-hover;
+  flex-shrink: 0;
 }
 
-.placeholderTitle {
-  font-size: $font-size-xxl;
+.userInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.userName {
+  font-size: $font-size-md;
   font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  @include text-ellipsis;
+}
+
+.publishTime {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: 4rpx;
+}
+
+.feedContent {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  line-height: 1.6;
+  margin-bottom: $spacing-md;
+}
+
+.routeTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: $spacing-xs $spacing-sm;
+  background: $color-bg-tag;
+  border-radius: $radius-button;
+}
+
+.routeTagText {
+  font-size: $font-size-xs;
+  color: $color-primary-dark;
+  font-weight: $font-weight-medium;
+}
+
+.actionBar {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xl;
+  padding-top: $spacing-md;
+  border-top: 1rpx solid $color-divider;
+  margin-top: $spacing-md;
+}
+
+.actionItem {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.actionEmoji {
+  font-size: 32rpx;
+}
+
+.actionText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+
+  &.liked {
+    color: $color-error;
+    font-weight: $font-weight-medium;
+  }
+}
+
+.commentsSection {
+  flex: 1;
+  padding: $spacing-md $page-padding;
+  overflow-y: auto;
+}
+
+.commentsHeader {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+}
+
+.commentsList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+  padding-bottom: $spacing-xl;
+}
+
+.commentItem {
+  display: flex;
+  gap: $spacing-md;
+}
+
+.commentAvatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: $color-bg-hover;
+  flex-shrink: 0;
+}
+
+.commentContent {
+  flex: 1;
+  min-width: 0;
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-md;
+  box-shadow: $shadow-card;
+}
+
+.commentHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-xs;
+}
+
+.commentUser {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  @include text-ellipsis;
+}
+
+.commentTime {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  flex-shrink: 0;
+  margin-left: $spacing-sm;
+}
+
+.commentText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: 1.5;
+}
+
+.inputBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: $color-bg-card;
+  border-top: 1rpx solid $color-divider;
+  padding: $spacing-md $page-padding;
+  padding-bottom: calc($spacing-md + env(safe-area-inset-bottom));
+  display: flex;
+  gap: $spacing-sm;
+  align-items: center;
+  box-shadow: 0 -4rpx 16rpx rgba(0,0,0,0.05);
+}
+
+.commentInput {
+  flex: 1;
+  height: 72rpx;
+  background: $color-bg-hover;
+  border-radius: $radius-button;
+  padding: 0 $spacing-md;
+  font-size: $font-size-sm;
   color: $color-text-primary;
 }
 
-.placeholderDesc {
-  font-size: $font-size-md;
-  color: $color-text-tertiary;
-  text-align: center;
-  line-height: 1.6;
-  max-width: 500rpx;
-}
-
-.backBtn {
+.sendBtn {
   @include button-reset;
-  padding: $spacing-md $spacing-xl;
+  padding: 0 $spacing-lg;
+  height: 72rpx;
   background: $color-primary-gradient;
   color: $color-text-white;
   border-radius: $radius-button;
-  font-size: $font-size-md;
+  font-size: $font-size-sm;
   font-weight: $font-weight-medium;
-  margin-top: $spacing-lg;
 
   &:active {
     opacity: 0.9;
     transform: scale(0.97);
   }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+.emptyState {
+  padding: $spacing-xl * 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.emptyIcon {
+  font-size: 100rpx;
+  opacity: 0.4;
+}
+
+.emptyText {
+  font-size: $font-size-md;
+  color: $color-text-tertiary;
+  text-align: center;
 }
